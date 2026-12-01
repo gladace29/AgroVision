@@ -1,0 +1,75 @@
+{
+  "fertilizer_model": {
+    "algorithm": "XGBoost Classifier",
+    "baseline": "Random Forest",
+    "xgb_accuracy": 100.0,
+    "xgb_f1": 1.0,
+    "xgb_precision": 1.0,
+    "xgb_recall": 1.0,
+    "rf_accuracy": 100.0,
+    "rf_f1": 1.0,
+    "cv_score": 0.9742,
+    "soil_types": [
+      "Black",
+      "Clayey",
+      "Loamy",
+      "Red",
+      "Sandy"
+    ],
+    "crop_types": [
+      "Barley",
+      "Cotton",
+      "Ground Nuts",
+      "Maize",
+      "Millets",
+      "Oil seeds",
+      "Paddy",
+      "Pulses",
+      "Sugarcane",
+      "Tobacco",
+      "Wheat"
+    ],
+    "fertilizer_names": [
+      "10-26-26",
+      "14-35-14",
+      "17-17-17",
+      "20-20",
+      "28-28",
+      "DAP",
+      "Urea"
+    ]
+  },
+  "crop_model": {
+    "algorithm": "XGBoost Classifier",
+    "accuracy": 94.55,
+    "f1_score": 0.9451,
+    "precision": 0.9483,
+    "recall": 0.9455,
+    "cv_score": 0.9512,
+    "supported_crops": [
+      "apple",
+      "banana",
+      "blackgram",
+      "chickpea",
+      "coconut",
+      "coffee",
+      "cotton",
+      "grapes",
+      "jute",
+      "kidneybeans",
+      "lentil",
+      "maize",
+      "mango",
+      "mothbeans",
+      "mungbean",
+      "muskmelon",
+      "orange",
+      "papaya",
+      "pigeonpeas",
+      "pomegranate",
+      "rice",
+      "watermelon"
+    ]
+  },
+  "training_date": "2026-10-09T13:37:41.776779"
+}

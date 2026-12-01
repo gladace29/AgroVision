@@ -1,0 +1,804 @@
+{
+  "pests": [
+    {
+      "id": 0,
+      "name": "pests",
+      "description": "General pest category",
+      "damage_type": "Variable",
+      "severity": "Variable",
+      "biological_control": [
+        "Integrated Pest Management (IPM)",
+        "Beneficial insects (ladybugs, lacewings)",
+        "Nematodes and parasitoids"
+      ],
+      "chemical_pesticides": [
+        "Pyrethrin-based insecticides",
+        "Neem oil",
+        "Spinosad"
+      ],
+      "management_practices": [
+        "Monitor crops regularly",
+        "Remove affected leaves",
+        "Maintain crop hygiene"
+      ],
+      "monitoring_schedule": "Weekly during growing season"
+    },
+    {
+      "id": 1,
+      "name": "Agrotis",
+      "description": "Black cutworm - causes severe damage to seedlings and young plants",
+      "damage_type": "Cutting/defoliation of stems and leaves",
+      "severity": "High",
+      "host_crops": ["Maize", "Cotton", "Tobacco", "Vegetables"],
+      "life_cycle": "4-6 generations per year, overwinters as pupae",
+      "biological_control": [
+        "Trichogramma parasitoids",
+        "Beauveria bassiana (fungus)",
+        "Bacillus thuringiensis (Bt)",
+        "Predatory ground beetles",
+        "Birds (natural predators)"
+      ],
+      "chemical_pesticides": [
+        "Chlorpyrifos 20% EC",
+        "Cypermethrin 10% EC",
+        "Lambda-cyhalothrin 5% EC",
+        "Acephate 75% SP",
+        "Carbaryl 50% WP"
+      ],
+      "management_practices": [
+        "Crop rotation with non-host crops",
+        "Deep plowing to destroy pupae",
+        "Install light traps",
+        "Apply recommended insecticides at seedling stage",
+        "Manual removal of affected seedlings"
+      ],
+      "monitoring_schedule": "Daily inspection during seedling stage"
+    },
+    {
+      "id": 2,
+      "name": "Athetis_lepigone",
+      "description": "Spotted cutworm - damages seedlings by cutting near soil level",
+      "damage_type": "Stem cutting and wilting",
+      "severity": "High",
+      "host_crops": ["Cotton", "Maize", "Legumes", "Vegetables"],
+      "life_cycle": "3-5 generations per year",
+      "biological_control": [
+        "Trichogramma species",
+        "Ichneumonid parasitoids",
+        "Ground beetles",
+        "Calosoma beetles"
+      ],
+      "chemical_pesticides": [
+        "Pyrethroids (Cypermethrin, Lambda-cyhalothrin)",
+        "Organophosphates (Chlorpyrifos, Acephate)",
+        "Carbamates (Carbaryl)"
+      ],
+      "management_practices": [
+        "Prepare nursery beds away from fields",
+        "Apply granular insecticides around plants",
+        "Maintain field sanitation",
+        "Destroy crop residues"
+      ],
+      "monitoring_schedule": "Twice weekly during growing season"
+    },
+    {
+      "id": 3,
+      "name": "Cnaphalo_croc",
+      "description": "Cnaphalocrosis moth larva - damages crop by defoliation and fruit boring",
+      "damage_type": "Leaf rolling and fruit boring",
+      "severity": "Medium-High",
+      "host_crops": ["Maize", "Rice", "Sugarcane"],
+      "life_cycle": "Multiple generations, overwinters in plant debris",
+      "biological_control": [
+        "Trichogrammatoidea bactridis",
+        "Ichneumonid wasps",
+        "Braconid wasps"
+      ],
+      "chemical_pesticides": [
+        "Spinosad 45% SC",
+        "Bacillus thuringiensis",
+        "Neem extract 3%"
+      ],
+      "management_practices": [
+        "Pheromone traps for monitoring",
+        "Intercropping with repellent plants",
+        "Remove and destroy affected parts",
+        "Maintain proper spacing"
+      ],
+      "monitoring_schedule": "Bi-weekly with pheromone traps"
+    },
+    {
+      "id": 4,
+      "name": "Cnaphalocrocis",
+      "description": "Rice leaf roller - causes severe damage to rice crops",
+      "damage_type": "Leaf rolling and skeletonization",
+      "severity": "High",
+      "host_crops": ["Rice", "Maize", "Wheat"],
+      "life_cycle": "4-6 generations per year in tropical regions",
+      "biological_control": [
+        "Tetrastichus schoenobii parasitoids",
+        "Drino chinensis fly",
+        "Spiders"
+      ],
+      "chemical_pesticides": [
+        "Carbosulfan 20% EC",
+        "Quinalphos 25% EC",
+        "Cypermethrin 10% EC"
+      ],
+      "management_practices": [
+        "Drain fields during vulnerable stages",
+        "Apply pesticides at early instar stage",
+        "Maintain optimal nitrogen levels",
+        "Remove volunteer plants"
+      ],
+      "monitoring_schedule": "Daily during main season"
+    },
+    {
+      "id": 5,
+      "name": "Helicoverpa_armigera",
+      "description": "American bollworm/corn earworm - highly destructive pest",
+      "damage_type": "Boring in fruits and flowers",
+      "severity": "Very High",
+      "host_crops": ["Cotton", "Tomato", "Chickpea", "Maize", "Pigeonpea"],
+      "life_cycle": "3-6 generations per year depending on temperature",
+      "biological_control": [
+        "Trichogramma chilonis parasitoid",
+        "Chrysoperla carnea (green lacewing)",
+        "Coccinella septempunctata (ladybug)",
+        "Bt toxin (Bacillus thuringiensis)",
+        "Beauveria bassiana fungus"
+      ],
+      "chemical_pesticides": [
+        "Spinosad 45% SC (organic approved)",
+        "Indoxacarb 14.5% SC",
+        "Flubendiamide 20% WG",
+        "Emamectin benzoate 5% SG",
+        "Profenofos 50% EC"
+      ],
+      "management_practices": [
+        "Install pheromone traps (500-1000 traps/hectare)",
+        "Monitor from first flower appearance",
+        "Spray at early instar stage (0-2 days)",
+        "Use Bt spray during peak activity",
+        "Destroy fruit waste",
+        "Rotate pesticide classes to prevent resistance"
+      ],
+      "monitoring_schedule": "Thrice weekly during flowering and fruiting"
+    },
+    {
+      "id": 6,
+      "name": "Helopeltis",
+      "description": "Capsule bug/mirid bug - damages fruit quality and causes shedding",
+      "damage_type": "Necrotic spots on fruits, fruit shedding",
+      "severity": "High",
+      "host_crops": ["Cotton", "Tea", "Cocoa", "Cashew"],
+      "life_cycle": "Multiple overlapping generations throughout the year",
+      "biological_control": [
+        "Chrysoperla species",
+        "Coccinellids (ladybugs)",
+        "Spiders",
+        "Ants"
+      ],
+      "chemical_pesticides": [
+        "Quinalphos 25% EC",
+        "Dimethoate 30% EC",
+        "Endosulfan 35% EC",
+        "Acetamiprid 20% SP"
+      ],
+      "management_practices": [
+        "Remove alternate host plants",
+        "Prune affected branches",
+        "Maintain tree vigor with adequate nutrition",
+        "Apply contact insecticides to young fruits",
+        "Use netting for valuable crops"
+      ],
+      "monitoring_schedule": "Weekly during fruiting season"
+    },
+    {
+      "id": 7,
+      "name": "Leucinodes_orbonalis",
+      "description": "Brinjal fruit borer - major pest of eggplant/brinjal",
+      "damage_type": "Fruit boring and rotting",
+      "severity": "Very High",
+      "host_crops": ["Brinjal", "Tomato", "Chili", "Potato"],
+      "life_cycle": "6-8 generations per year in warm climates",
+      "biological_control": [
+        "Trichogramma chilonis",
+        "Bracon hebetor parasitoid",
+        "Bacillus thuringiensis",
+        "Beauveria bassiana",
+        "Spinosad"
+      ],
+      "chemical_pesticides": [
+        "Emamectin benzoate 5% SG",
+        "Spinosad 45% SC",
+        "Flubendiamide 20% WG",
+        "Indoxacarb 14.5% SC",
+        "Carbofuran 3% CG (granules)"
+      ],
+      "management_practices": [
+        "Use resistant varieties if available",
+        "Install pheromone traps",
+        "Remove affected fruits immediately",
+        "Apply Bt spray at regular intervals",
+        "Maintain field sanitation",
+        "Crop rotation with non-host crops"
+      ],
+      "monitoring_schedule": "Thrice weekly throughout growing season"
+    },
+    {
+      "id": 8,
+      "name": "Maruca_testulalis",
+      "description": "Legume pod borer - major pest of pulses",
+      "damage_type": "Pod boring and seed damage",
+      "severity": "High",
+      "host_crops": ["Pigeon pea", "Chickpea", "Mung bean", "Black gram"],
+      "life_cycle": "4-8 generations per year depending on region",
+      "biological_control": [
+        "Trichogramma pretiosum",
+        "Tetrastichus subfaber",
+        "Bracon brevicornis",
+        "Bacillus thuringiensis"
+      ],
+      "chemical_pesticides": [
+        "Spinosad 45% SC",
+        "Flubendiamide 20% WG",
+        "Profenofos 50% EC",
+        "Cypermethrin 10% EC"
+      ],
+      "management_practices": [
+        "Sow early-maturing varieties",
+        "Intercrop with cereals",
+        "Apply Bt spray at pod formation",
+        "Install light traps",
+        "Remove and destroy infested pods",
+        "Use pheromone traps for monitoring"
+      ],
+      "monitoring_schedule": "Weekly from pod formation stage"
+    },
+    {
+      "id": 9,
+      "name": "Melanitis_leda",
+      "description": "Common evening brown butterfly larva - defoliates grasses",
+      "damage_type": "Defoliation of grass host plants",
+      "severity": "Low-Medium",
+      "host_crops": ["Sugarcane", "Grass crops"],
+      "biological_control": [
+        "Parasitic wasps",
+        "Tachinid flies",
+        "Spiders"
+      ],
+      "chemical_pesticides": [
+        "Insecticidal soap",
+        "Neem oil 3%"
+      ],
+      "management_practices": [
+        "Monitor grass borders",
+        "Remove alternate hosts",
+        "Maintain crop vigor"
+      ],
+      "monitoring_schedule": "Monthly observation"
+    },
+    {
+      "id": 10,
+      "name": "Mythimna_separata",
+      "description": "Oriental armyworm - causes severe defoliation",
+      "damage_type": "Mass defoliation",
+      "severity": "Very High",
+      "host_crops": ["Rice", "Maize", "Wheat", "Sorghum", "Sugarcane"],
+      "life_cycle": "4-6 generations per year, migratory species",
+      "biological_control": [
+        "Trichogramma species",
+        "Tetrastichus spp.",
+        "Glyptapanteles spp.",
+        "Entomopathogenic fungi"
+      ],
+      "chemical_pesticides": [
+        "Quinalphos 25% EC",
+        "Carbaryl 50% WP",
+        "Chlorpyrifos 20% EC",
+        "Pyrethroid insecticides"
+      ],
+      "management_practices": [
+        "Install light traps in advance",
+        "Monitor for migration",
+        "Apply pesticides during early instar stage",
+        "Remove weed hosts",
+        "Coordinate with neighboring farmers for spray timing"
+      ],
+      "monitoring_schedule": "Daily during infestation period"
+    },
+    {
+      "id": 11,
+      "name": "Nilaparvata_lugens",
+      "description": "Brown planthopper - transmits rice viruses and causes damage",
+      "damage_type": "Hopper burn, virus transmission",
+      "severity": "Very High",
+      "host_crops": ["Rice"],
+      "life_cycle": "Multiple generations per year in tropical areas",
+      "biological_control": [
+        "Anagrus optabilis parasitoid",
+        "Telenomus spp.",
+        "Mirid predators",
+        "Dragonflies"
+      ],
+      "chemical_pesticides": [
+        "Imidacloprid 17.8% SL",
+        "Thiamethoxam 25% WG",
+        "Carbosulfan 20% EC",
+        "Dinotefuran 20% SG"
+      ],
+      "management_practices": [
+        "Use resistant/tolerant varieties",
+        "Maintain optimal nitrogen levels",
+        "Avoid excess irrigation stress",
+        "Time pesticide application correctly",
+        "Use yellow sticky traps for monitoring",
+        "Conserve natural enemies"
+      ],
+      "monitoring_schedule": "Bi-weekly on yellow sticky traps"
+    },
+    {
+      "id": 12,
+      "name": "Papilio_paris",
+      "description": "Paris peacock butterfly - larva defoliates citrus and related plants",
+      "damage_type": "Defoliation",
+      "severity": "Medium",
+      "host_crops": ["Citrus", "Curry leaves", "Rue"],
+      "biological_control": [
+        "Ichneumonid parasitoids",
+        "Tachinid flies",
+        "Birds"
+      ],
+      "chemical_pesticides": [
+        "Spinosad",
+        "Neem oil"
+      ],
+      "management_practices": [
+        "Hand-pick caterpillars",
+        "Maintain tree vigor",
+        "Install butterfly netting if needed"
+      ],
+      "monitoring_schedule": "Weekly during caterpillar season"
+    },
+    {
+      "id": 13,
+      "name": "Papilio_polytes",
+      "description": "Common Mormon butterfly - citrus leaf roller",
+      "damage_type": "Leaf rolling and defoliation",
+      "severity": "Medium",
+      "host_crops": ["Citrus", "Lemon", "Lime"],
+      "biological_control": [
+        "Parasitic wasps",
+        "Tachinid flies",
+        "Spiders"
+      ],
+      "chemical_pesticides": [
+        "Neem oil 3%",
+        "Pyrethrin-based sprays"
+      ],
+      "management_practices": [
+        "Remove affected leaves",
+        "Encourage predators",
+        "Maintain canopy health"
+      ],
+      "monitoring_schedule": "Bi-weekly observation"
+    },
+    {
+      "id": 14,
+      "name": "Papilio_memnon",
+      "description": "Great Mormon butterfly - citrus defoliator",
+      "damage_type": "Severe defoliation",
+      "severity": "High",
+      "host_crops": ["Citrus", "Curry leaves"],
+      "biological_control": [
+        "Ichneumonid wasps",
+        "Tachinid flies",
+        "Birds"
+      ],
+      "chemical_pesticides": [
+        "Emamectin benzoate",
+        "Spinosad"
+      ],
+      "management_practices": [
+        "Hand-pick caterpillars",
+        "Prune affected branches",
+        "Maintain tree vigor with irrigation and fertilization"
+      ],
+      "monitoring_schedule": "Weekly during growing season"
+    },
+    {
+      "id": 15,
+      "name": "Pieris_canidia",
+      "description": "Common cabbage white butterfly - crucifer pest",
+      "damage_type": "Leaf skeletonization and holes",
+      "severity": "High",
+      "host_crops": ["Cabbage", "Cauliflower", "Broccoli", "Radish"],
+      "life_cycle": "3-6 generations per year depending on climate",
+      "biological_control": [
+        "Trichogramma species",
+        "Cotesia plutellae",
+        "Parasitic flies",
+        "Ground beetles"
+      ],
+      "chemical_pesticides": [
+        "Spinosad 45% SC",
+        "Bacillus thuringiensis",
+        "Pyrethrins",
+        "Neem oil 3%"
+      ],
+      "management_practices": [
+        "Use floating row covers for young plants",
+        "Install butterfly nets",
+        "Hand-pick egg clusters from undersides of leaves",
+        "Spray Bt at early instar stage",
+        "Crop rotation with non-crucifer crops"
+      ],
+      "monitoring_schedule": "Thrice weekly from transplanting"
+    },
+    {
+      "id": 16,
+      "name": "Plutella_xylostella",
+      "description": "Diamondback moth - major pest of cruciferous vegetables",
+      "damage_type": "Leaf windows and feeding holes",
+      "severity": "Very High",
+      "host_crops": ["Cabbage", "Cauliflower", "Broccoli", "Radish", "Mustard"],
+      "life_cycle": "5-8 generations per year in tropical climates",
+      "biological_control": [
+        "Cotesia plutellae parasitoid",
+        "Bacillus thuringiensis",
+        "Diadegma semiclausum",
+        "Oomyzus sokolowskii"
+      ],
+      "chemical_pesticides": [
+        "Spinosad 45% SC (recommended)",
+        "Flubendiamide 20% WG",
+        "Emamectin benzoate 5% SG",
+        "Pyrethrin products"
+      ],
+      "management_practices": [
+        "Use resistant varieties where available",
+        "Install nets and row covers for seedlings",
+        "Scout for egg clusters on undersides",
+        "Apply Bt spray at early instar stage",
+        "Destroy crop residues",
+        "Rotate pesticide classes to manage resistance"
+      ],
+      "monitoring_schedule": "Thrice weekly from planting to harvest"
+    },
+    {
+      "id": 17,
+      "name": "Polytelas_theseus",
+      "description": "Forest butterfly larva - defoliates forest trees",
+      "damage_type": "Defoliation",
+      "severity": "Low",
+      "host_crops": ["Forest trees", "Shade trees"],
+      "biological_control": [
+        "Natural parasitoids",
+        "Birds",
+        "Spiders"
+      ],
+      "chemical_pesticides": [
+        "Not typically needed"
+      ],
+      "management_practices": [
+        "Monitor for severe infestations",
+        "Allow natural recovery",
+        "Maintain tree health"
+      ],
+      "monitoring_schedule": "Seasonal observation"
+    },
+    {
+      "id": 18,
+      "name": "Presumylea_caffia",
+      "description": "Specific lepidopteran pest - requires specific management",
+      "damage_type": "Variable depending on host plant",
+      "severity": "Medium",
+      "host_crops": ["Multiple crop types"],
+      "biological_control": [
+        "Parasitic wasps",
+        "Predatory insects"
+      ],
+      "chemical_pesticides": [
+        "Recommended pesticide selection based on crop"
+      ],
+      "management_practices": [
+        "Monitor crop regularly",
+        "Identify affected plant parts",
+        "Apply targeted management"
+      ],
+      "monitoring_schedule": "Regular field scouting"
+    },
+    {
+      "id": 19,
+      "name": "Scirpophaga_incertulas",
+      "description": "White rice borer - major pest of rice",
+      "damage_type": "Stem boring and dead hearts",
+      "severity": "Very High",
+      "host_crops": ["Rice", "Sugarcane"],
+      "life_cycle": "2-4 generations per year depending on region",
+      "biological_control": [
+        "Trichogramma chilonis",
+        "Tetrastichus scaber",
+        "Goniozus nephantidis",
+        "Entomopathogens"
+      ],
+      "chemical_pesticides": [
+        "Carbosulfan 20% EC",
+        "Chlorpyrifos 20% EC",
+        "Quinalphos 25% EC"
+      ],
+      "management_practices": [
+        "Practice crop rotation with non-host crops",
+        "Remove ratoon crops",
+        "Drain fields at vulnerable stages",
+        "Install light traps for early warning",
+        "Apply stem protectants at early season",
+        "Timely application of recommended pesticides"
+      ],
+      "monitoring_schedule": "Bi-weekly using light traps from July"
+    },
+    {
+      "id": 20,
+      "name": "Spodoptera_exigua",
+      "description": "Beet armyworm - pest of multiple crops",
+      "damage_type": "Defoliation and fruit boring",
+      "severity": "High",
+      "host_crops": ["Tomato", "Beet", "Lettuce", "Bean", "Cabbage"],
+      "life_cycle": "6-8 generations per year in warm climates",
+      "biological_control": [
+        "Trichogramma parasitoids",
+        "Tetrastichus species",
+        "Bacillus thuringiensis",
+        "Beauveria bassiana"
+      ],
+      "chemical_pesticides": [
+        "Spinosad 45% SC",
+        "Emamectin benzoate 5% SG",
+        "Flubendiamide 20% WG",
+        "Pyrethroids"
+      ],
+      "management_practices": [
+        "Monitor for egg masses on plants",
+        "Remove affected leaves early",
+        "Apply Bt spray at early instar stage",
+        "Use pheromone traps for monitoring",
+        "Maintain field sanitation"
+      ],
+      "monitoring_schedule": "Thrice weekly during growing season"
+    },
+    {
+      "id": 21,
+      "name": "Spodoptera_litura",
+      "description": "Tobacco caterpillar - highly polyphagous pest",
+      "damage_type": "Severe defoliation",
+      "severity": "Very High",
+      "host_crops": ["Tomato", "Tobacco", "Castor", "Maize", "Groundnut"],
+      "life_cycle": "5-6 generations per year in tropical regions",
+      "biological_control": [
+        "Trichogramma chilonis",
+        "Tetrastichus spp.",
+        "Bracon hebetor",
+        "Beauveria bassiana",
+        "Nomuraea rileyi fungus"
+      ],
+      "chemical_pesticides": [
+        "Spinosad 45% SC (organic approved)",
+        "Emamectin benzoate 5% SG",
+        "Flubendiamide 20% WG",
+        "Indoxacarb 14.5% SC",
+        "Pyrethroids"
+      ],
+      "management_practices": [
+        "Regular field monitoring for egg clusters",
+        "Hand-pick and destroy egg masses",
+        "Apply Bt spray at early instar (within 2-3 days of egg hatch)",
+        "Use pheromone traps for timing pesticide sprays",
+        "Destroy crop residues immediately",
+        "Crop rotation with non-host crops"
+      ],
+      "monitoring_schedule": "Thrice weekly from seedling to harvest"
+    },
+    {
+      "id": 22,
+      "name": "Stomatopter_webbiana",
+      "description": "Specific lepidopteran moth - specialized management needed",
+      "damage_type": "Larval feeding damage",
+      "severity": "Medium",
+      "host_crops": ["Specific crops with this pest"],
+      "biological_control": [
+        "Natural parasitoids",
+        "Predatory insects"
+      ],
+      "chemical_pesticides": [
+        "Pest-specific recommendations"
+      ],
+      "management_practices": [
+        "Identify host plant specificity",
+        "Monitor for pest presence",
+        "Apply management at appropriate time"
+      ],
+      "monitoring_schedule": "Regular field inspections"
+    },
+    {
+      "id": 23,
+      "name": "Sylepta_derogata",
+      "description": "Sugarcane moth borer - damages sugarcane",
+      "damage_type": "Stem boring",
+      "severity": "High",
+      "host_crops": ["Sugarcane", "Maize"],
+      "life_cycle": "Multiple generations per year",
+      "biological_control": [
+        "Tetrastichus spp.",
+        "Ichneumonids"
+      ],
+      "chemical_pesticides": [
+        "Carbosulfan 20% EC",
+        "Chlorpyrifos 20% EC"
+      ],
+      "management_practices": [
+        "Remove and destroy infested stalks",
+        "Apply pesticides to stem zones",
+        "Practice crop rotation"
+      ],
+      "monitoring_schedule": "Bi-weekly during growing season"
+    },
+    {
+      "id": 24,
+      "name": "Terias_hecabe",
+      "description": "Common grass yellow butterfly - defoliator of legumes",
+      "damage_type": "Leaf defoliation",
+      "severity": "Medium",
+      "host_crops": ["Legumes", "Clover"],
+      "biological_control": [
+        "Parasitic wasps",
+        "Tachinid flies"
+      ],
+      "chemical_pesticides": [
+        "Neem oil",
+        "Spinosad"
+      ],
+      "management_practices": [
+        "Monitor for butterfly presence",
+        "Remove affected leaves if severe",
+        "Maintain crop vigor"
+      ],
+      "monitoring_schedule": "Bi-weekly during season"
+    },
+    {
+      "id": 25,
+      "name": "Tmolus_agesilaus",
+      "description": "Butterfly larva - defoliator of specific plants",
+      "damage_type": "Leaf feeding",
+      "severity": "Low-Medium",
+      "host_crops": ["Specific host plants"],
+      "biological_control": [
+        "Natural parasitoids",
+        "Predators"
+      ],
+      "chemical_pesticides": [
+        "Organic approved options"
+      ],
+      "management_practices": [
+        "Monitor host plants",
+        "Encourage natural enemies"
+      ],
+      "monitoring_schedule": "Seasonal checks"
+    },
+    {
+      "id": 26,
+      "name": "Tmolus_ravi",
+      "description": "Specific butterfly species - requires specific identification",
+      "damage_type": "Larval defoliation",
+      "severity": "Low",
+      "host_crops": ["Specific plants"],
+      "biological_control": [
+        "Parasitoid wasps",
+        "Natural predators"
+      ],
+      "chemical_pesticides": [
+        "Generally not required"
+      ],
+      "management_practices": [
+        "Monitor for presence",
+        "Allow natural control",
+        "Remove if needed"
+      ],
+      "monitoring_schedule": "Monthly observation"
+    },
+    {
+      "id": 27,
+      "name": "Xeodes_metaferrata",
+      "description": "Specific lepidopteran moth - specialized management",
+      "damage_type": "Variable larval feeding",
+      "severity": "Medium",
+      "host_crops": ["Multiple crops"],
+      "biological_control": [
+        "Parasitic wasps",
+        "Predatory insects"
+      ],
+      "chemical_pesticides": [
+        "Recommended by local extension"
+      ],
+      "management_practices": [
+        "Identify specific damage",
+        "Monitor regularly",
+        "Apply management as needed"
+      ],
+      "monitoring_schedule": "Regular field scouting"
+    },
+    {
+      "id": 28,
+      "name": "Ypthima_huebneri",
+      "description": "Butterfly species - minor defoliator",
+      "damage_type": "Light defoliation",
+      "severity": "Low",
+      "host_crops": ["Grasses", "Sedges"],
+      "biological_control": [
+        "Natural parasitoids",
+        "Birds"
+      ],
+      "chemical_pesticides": [
+        "Not typically required"
+      ],
+      "management_practices": [
+        "Monitor for infestations",
+        "Maintain crop health",
+        "Allow natural recovery"
+      ],
+      "monitoring_schedule": "Seasonal monitoring"
+    }
+  ],
+  "recommendations": {
+    "low_severity": {
+      "message": "This pest has low severity. Monitor the crop regularly but chemical intervention may not be needed.",
+      "actions": [
+        "Continue monitoring 2-3 times per week",
+        "Maintain good field sanitation",
+        "Encourage natural enemies",
+        "Apply only if population increases"
+      ]
+    },
+    "medium_severity": {
+      "message": "This pest requires management. Start with biological control methods.",
+      "actions": [
+        "Install pheromone traps for monitoring",
+        "Release or encourage beneficial insects",
+        "Apply Bacillus thuringiensis (Bt) if needed",
+        "Monitor daily for escalation",
+        "Switch to chemical if Bt ineffective"
+      ]
+    },
+    "high_severity": {
+      "message": "This pest requires immediate action. Use recommended chemical or biological control.",
+      "actions": [
+        "Scout immediately and assess population",
+        "Start Bt application at early instar stage",
+        "If population is high, apply recommended chemical pesticide",
+        "Monitor every 2-3 days after treatment",
+        "Plan rotation of pesticide classes",
+        "Coordinate with neighboring farms"
+      ]
+    },
+    "very_high_severity": {
+      "message": "CRITICAL: This is a major pest requiring immediate and aggressive management.",
+      "actions": [
+        "Immediate scouting and population assessment",
+        "Start application of recommended pesticides NOW",
+        "Use pheromone traps for daily monitoring",
+        "Apply pesticides at recommended intervals",
+        "Consider combining Bt + low-dose chemical",
+        "Daily monitoring for spray timing",
+        "Have backup pesticides ready",
+        "Contact agricultural extension for support"
+      ]
+    }
+  },
+  "general_guidelines": {
+    "application_timing": "Apply pesticides during early morning (6-9 AM) or late evening (4-6 PM) for maximum efficacy",
+    "safety": "Always wear protective equipment: gloves, mask, and apron. Never spray on windy days.",
+    "rotation": "Rotate pesticide classes every 2-3 sprays to prevent resistance development",
+    "water_quality": "Use clean water for spray solution. Acidic water (pH 6-7) improves pesticide efficacy",
+    "weather": "Avoid spraying if rain is expected within 2-3 hours. Wait 2-3 days after heavy rain"
+  }
+}

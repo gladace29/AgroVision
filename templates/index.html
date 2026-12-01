@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <meta name="theme-color" content="#16a34a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="AgroVision AI">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="format-detection" content="telephone=no">
+    <title>AgroVision | Precision Pest Detection & Intelligent Fertilizer Recommendation</title>
+    <meta name="description" content="Adaptive AgroVision Framework combining AI Pest Detection and Intelligent Fertilizer Recommendation for Precision Agriculture.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- CSS stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=4.0">
+</head>
+<body>
+    <!-- Top Navigation Header -->
+    <header class="navbar">
+        <div class="logo">
+            <i class="fa-solid fa-seedling logo-icon"></i>
+            <span class="logo-text">AgroVision AI</span>
+        </div>
+
+        <nav class="nav-tabs" role="tablist">
+            <button class="nav-btn active" data-tab="pest-tab" role="tab" aria-selected="true">
+                <i class="fa-solid fa-bug"></i> <span class="tab-text" data-i18n="tab_pest">பூச்சி கண்டறிதல்</span>
+            </button>
+            <button class="nav-btn" data-tab="fertilizer-tab" role="tab" aria-selected="false">
+                <i class="fa-solid fa-flask"></i> <span class="tab-text" data-i18n="tab_fert">உரப் பரிந்துரை</span>
+            </button>
+            <button class="nav-btn" data-tab="crop-tab" role="tab" aria-selected="false">
+                <i class="fa-solid fa-wheat-awn"></i> <span class="tab-text" data-i18n="tab_crop">பயிர் வழிகாட்டல்</span>
+            </button>
+        </nav>
+
+        <!-- Prominent Language Switcher (Top-Right Header) -->
+        <div class="lang-switch-container" id="lang-switcher" role="group" aria-label="Select Language">
+            <span class="lang-badge-icon"><i class="fa-solid fa-globe"></i></span>
+            <button type="button" class="lang-pill-btn active" id="lang-btn-ta" onclick="setLanguage('ta')">
+                <span class="lang-flag">🇮🇳</span> தமிழ்
+            </button>
+            <button type="button" class="lang-pill-btn" id="lang-btn-en" onclick="setLanguage('en')">
+                <span class="lang-flag">🇬🇧</span> English
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="main-container">
+        
+        <!-- TAB 1: PEST DETECTION -->
+        <section id="pest-tab" class="tab-content active">
+            <div class="grid-2">
+                <!-- Image Upload Panel -->
+                <div class="glass-card">
+                    <h2><i class="fa-solid fa-bug text-gold"></i> <span data-i18n="pest_title">பயிர் பூச்சி கண்டறியும் கருவி</span></h2>
+                    <p class="subtext" data-i18n="pest_subtext">விவசாயப் பயிர் மற்றும் இலை புகைப்படத்தை பதிவேற்றி பூச்சி தாக்குதலை துல்லியமாக கண்டறியவும்.</p>
+
+                    <!-- Feature Highlights Pills -->
+                    <div class="feature-pills-container mt-3">
+                        <span class="feat-pill"><i class="fa-solid fa-gauge-high text-gold"></i> <span data-i18n="feat_severity">தீவிரத்தன்மை (குறைந்த / நடுத்தர / அதிக)</span></span>
+                        <span class="feat-pill"><i class="fa-solid fa-chart-pie text-blue"></i> <span data-i18n="feat_confidence">நம்பகத்தன்மை சதவீத அளவீடு</span></span>
+                        <span class="feat-pill"><i class="fa-solid fa-volume-high text-teal"></i> <span data-i18n="feat_voice">தமிழ் குரல் வழிகாட்டி (HD Audio)</span></span>
+                    </div>
+
+                    <div class="upload-dropzone mt-3" id="dropzone">
+                        <input type="file" id="pest-file-input" accept="image/*" hidden>
+                        <input type="file" id="pest-camera-input" accept="image/*" capture="environment" hidden>
+                        <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                        <div class="upload-text" data-i18n="drop_title">Drag & Drop Leaf Image Here</div>
+                        <div class="upload-hint" data-i18n="drop_hint">Supports PNG, JPG, JPEG (Max 10MB)</div>
+                        <div class="upload-btn-row">
+                            <button type="button" class="btn btn-outline btn-camera" onclick="document.getElementById('pest-camera-input').click()">
+                                <i class="fa-solid fa-camera"></i> <span data-i18n="btn_camera">Take Photo (கேமரா)</span>
+                            </button>
+                            <button type="button" class="btn btn-outline" onclick="document.getElementById('pest-file-input').click()">
+                                <i class="fa-solid fa-folder-open"></i> <span data-i18n="btn_browse">Browse Files (கோப்பு)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Simulation Toggle for testing Low Confidence Re-upload Prompt -->
+                    <div class="sim-toggle-row mt-3">
+                        <label class="sim-toggle-label" title="Simulates a low-confidence prediction to demonstrate the interactive re-upload flow">
+                            <input type="checkbox" id="simulate-low-conf-toggle">
+                            <span data-i18n="sim_low_conf">Simulate Low Confidence (&lt; 65%) to test Re-upload Prompt</span>
+                        </label>
+                    </div>
+
+                    <button class="btn btn-primary btn-block mt-3" id="run-pest-btn" onclick="analyzePestImage()">
+                        <i class="fa-solid fa-microscope"></i> <span data-i18n="btn_detect_pest">Detect Pest & Severity</span>
+                    </button>
+
+                    <!-- Pure Tamil Voice Assistant: Placed on the LEFT side directly under the Pest Detector -->
+                    <div id="left-voice-container" class="mt-3"></div>
+                </div>
+
+                <!-- Detection Results Panel -->
+                <div class="glass-card" id="pest-result-card">
+                    <h2><i class="fa-solid fa-shield-halved text-teal"></i> <span data-i18n="pest_res_title">Pest Detection & Verification</span></h2>
+                    <div id="pest-placeholder" class="placeholder-box">
+                        <i class="fa-solid fa-image placeholder-icon"></i>
+                        <p data-i18n="pest_placeholder">Upload a leaf image and click "Detect Pest". Candidate regions are verified to ensure leaves are filtered and only genuine pests are detected.</p>
+                    </div>
+
+                    <div id="pest-output" class="hidden">
+                        <div class="image-preview-wrapper">
+                            <img id="annotated-result-img" src="" alt="Pest Detection Result">
+                        </div>
+
+                        <div class="detection-details-box mt-3" id="detection-details">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: FERTILIZER RECOMMENDATION (XGBoost) -->
+        <section id="fertilizer-tab" class="tab-content">
+            <div class="grid-2">
+                <!-- Input Form -->
+                <div class="glass-card">
+                    <h2><i class="fa-solid fa-sliders text-green"></i> <span data-i18n="fert_title">Soil & Climate Parameters</span></h2>
+                    <p class="subtext" data-i18n="fert_subtext">Enter soil nutrient measurements and crop conditions for XGBoost fertilizer recommendation.</p>
+
+                    <form id="fert-form" onsubmit="event.preventDefault(); predictFertilizer();">
+                        <div class="form-grid">
+                            <!-- Section 1: Soil Nutrients -->
+                            <div class="form-section-title">
+                                <i class="fa-solid fa-vial text-green"></i> 
+                                <span data-i18n="fert_sec_nutrients">Soil Nutrients & Moisture</span>
+                            </div>
+
+                            <div class="form-group">
+                                <label><i class="fa-solid fa-vial text-green"></i> <span data-i18n="label_fert_n">Nitrogen (N) (mg/kg)</span></label>
+                                <input type="number" id="fert-n" value="37" min="0" max="150" required inputmode="decimal">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fa-solid fa-flask text-teal"></i> <span data-i18n="label_fert_p">Phosphorus (P) (mg/kg)</span></label>
+                                <input type="number" id="fert-p" value="0" min="0" max="150" required inputmode="decimal">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fa-solid fa-cubes-stacked text-gold"></i> <span data-i18n="label_fert_k">Potassium (K) (mg/kg)</span></label>
+                                <input type="number" id="fert-k" value="0" min="0" max="150" required inputmode="decimal">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fa-solid fa-droplet text-blue"></i> <span data-i18n="label_fert_moisture">Soil Moisture (%)</span></label>
+                                <input type="number" id="fert-moisture" value="38" min="0" max="100" required inputmode="decimal">
+                            </div>
+
+                            <!-- Section 2: Climate & Crop Parameters -->
+                            <div class="form-section-title">
+                                <i class="fa-solid fa-sliders text-teal"></i> 
+                                <span data-i18n="fert_sec_conditions">Climate & Crop Parameters</span>
+                            </div>
+
+                            <div class="form-group">
+                                <label><i class="fa-solid fa-temperature-half text-orange"></i> <span data-i18n="label_fert_temp">Temperature (°C)</span></label>
+                                <input type="number" id="fert-temp" value="26" min="0" max="50" step="0.1" required inputmode="decimal">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fa-solid fa-wind text-blue"></i> <span data-i18n="label_fert_humidity">Humidity (%)</span></label>
+                                <input type="number" id="fert-humidity" value="52" min="0" max="100" required inputmode="decimal">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fa-solid fa-mountain-sun text-teal"></i> <span data-i18n="label_fert_soil">Soil Type</span></label>
+                                <select id="fert-soil">
+                                    <option value="Clayey" data-i18n-opt="soil_clayey">Clayey</option>
+                                    <option value="Loamy" data-i18n-opt="soil_loamy">Loamy</option>
+                                    <option value="Sandy" data-i18n-opt="soil_sandy">Sandy</option>
+                                    <option value="Black" data-i18n-opt="soil_black">Black</option>
+                                    <option value="Red" data-i18n-opt="soil_red">Red</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fa-solid fa-wheat-awn text-green"></i> <span data-i18n="label_fert_crop">Crop Type</span></label>
+                                <select id="fert-crop">
+                                    <option value="Maize" data-i18n-opt="crop_maize">Maize</option>
+                                    <option value="Sugarcane" data-i18n-opt="crop_sugarcane">Sugarcane</option>
+                                    <option value="Cotton" data-i18n-opt="crop_cotton">Cotton</option>
+                                    <option value="Tobacco" data-i18n-opt="crop_tobacco">Tobacco</option>
+                                    <option value="Paddy" data-i18n-opt="crop_paddy">Paddy (Rice)</option>
+                                    <option value="Barley" data-i18n-opt="crop_barley">Barley</option>
+                                    <option value="Wheat" data-i18n-opt="crop_wheat">Wheat</option>
+                                    <option value="Millets" data-i18n-opt="crop_millets">Millets</option>
+                                    <option value="Oil seeds" data-i18n-opt="crop_oilseeds">Oil seeds</option>
+                                    <option value="Pulses" data-i18n-opt="crop_pulses">Pulses</option>
+                                    <option value="Ground Nuts" data-i18n-opt="crop_groundnuts">Ground Nuts</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block mt-4">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> <span data-i18n="btn_predict_fert">Predict Fertilizer with XGBoost</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Prediction Card -->
+                <div class="glass-card">
+                    <h2><i class="fa-solid fa-award text-gold"></i> <span data-i18n="fert_res_title">Intelligent Fertilizer Output</span></h2>
+                    <div id="fert-placeholder" class="placeholder-box">
+                        <i class="fa-solid fa-flask placeholder-icon"></i>
+                        <p data-i18n="fert_placeholder">Fill in the soil parameters and click predict to calculate the optimal fertilizer formula.</p>
+                    </div>
+
+                    <div id="fert-output" class="hidden">
+                        <div class="fert-result-header">
+                            <span class="fert-badge-label" data-i18n="fert_rec_badge">Recommended Fertilizer:</span>
+                            <div class="fert-name" id="res-fert-name">Urea</div>
+                            <div class="confidence-bar-container mt-2">
+                                <div class="conf-info">
+                                    <span><span data-i18n="res_fert_conf_lbl">XGBoost Confidence</span>: <strong id="res-fert-conf">100%</strong></span>
+                                    <span><span data-i18n="res_xgb_acc_lbl">Model Accuracy</span>: <strong id="res-xgb-acc">100%</strong></span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="res-fert-bar" style="width: 100%;"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Comparison with Random Forest Baseline -->
+                        <div class="baseline-comparison mt-3">
+                            <h4><i class="fa-solid fa-scale-balanced"></i> <span data-i18n="fert_comp_title">Model Comparison (XGBoost vs. Random Forest)</span></h4>
+                            <div class="comp-table">
+                                <div class="comp-row header">
+                                    <span data-i18n="tbl_col_model">Model</span>
+                                    <span data-i18n="tbl_col_pred">Predicted Fertilizer</span>
+                                    <span data-i18n="tbl_col_conf">Confidence</span>
+                                </div>
+                                <div class="comp-row active">
+                                    <span><strong data-i18n="model_xgb_title">XGBoost (Proposed)</strong></span>
+                                    <span id="comp-xgb-pred">Urea</span>
+                                    <span id="comp-xgb-conf">100%</span>
+                                </div>
+                                <div class="comp-row">
+                                    <span data-i18n="model_rf_title">Random Forest (Baseline)</span>
+                                    <span id="comp-rf-pred">Urea</span>
+                                    <span id="comp-rf-conf">100%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- NPK Guidance -->
+                        <div class="npk-guidance-box mt-3">
+                            <h4><i class="fa-solid fa-lightbulb text-gold"></i> <span data-i18n="fert_npk_title">Soil Nutrient & Dosage Analysis</span></h4>
+                            <ul id="npk-advice-list" class="advice-list">
+                                <!-- Populated dynamically -->
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: CROP RECOMMENDATION -->
+        <section id="crop-tab" class="tab-content">
+            <div class="grid-2">
+                <div class="glass-card">
+                    <h2><i class="fa-solid fa-seedling text-teal"></i> <span data-i18n="crop_title">Soil & Climate Crop Advisor</span></h2>
+                    <p class="subtext" data-i18n="crop_subtext">Predict optimal crop suitability based on environmental parameters.</p>
+
+                    <form id="crop-form" onsubmit="event.preventDefault(); predictCrop();">
+                        <div class="form-grid">
+                            <!-- Section 1: Soil Nutrients -->
+                            <div class="form-section-title">
+                                <i class="fa-solid fa-seedling text-green"></i> 
+                                <span data-i18n="crop_sec_nutrients">Soil Nutrients (NPK)</span>
+                            </div>
+
+                            <div class="form-group">
+                                <label><i class="fa-solid fa-leaf text-green"></i> <span data-i18n="label_crop_n">Nitrogen (N)</span></label>
+                                <input type="number" id="crop-n" value="90" required inputmode="decimal">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fa-solid fa-flask text-teal"></i> <span data-i18n="label_crop_p">Phosphorus (P)</span></label>
+                                <input type="number" id="crop-p" value="42" required inputmode="decimal">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fa-solid fa-cubes-stacked text-gold"></i> <span data-i18n="label_crop_k">Potassium (K)</span></label>
+                                <input type="number" id="crop-k" value="43" required inputmode="decimal">
+                            </div>
+
+                            <!-- Section 2: Climate & Soil Conditions -->
+                            <div class="form-section-title">
+                                <i class="fa-solid fa-cloud-sun text-teal"></i> 
+                                <span data-i18n="crop_sec_climate">Climate & Soil Conditions</span>
+                            </div>
+
+                            <div class="form-group">
+                                <label><i class="fa-solid fa-temperature-half text-orange"></i> <span data-i18n="label_crop_temp">Temperature (°C)</span></label>
+                                <input type="number" id="crop-temp" value="20.8" step="0.1" required inputmode="decimal">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fa-solid fa-droplet text-blue"></i> <span data-i18n="label_crop_humidity">Humidity (%)</span></label>
+                                <input type="number" id="crop-humidity" value="82" step="0.1" required inputmode="decimal">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fa-solid fa-vial-virus text-purple"></i> <span data-i18n="label_crop_ph">Soil pH (0-14)</span></label>
+                                <input type="number" id="crop-ph" value="6.5" step="0.1" required inputmode="decimal">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fa-solid fa-cloud-showers-heavy text-teal"></i> <span data-i18n="label_crop_rainfall">Annual Rainfall (mm)</span></label>
+                                <input type="number" id="crop-rainfall" value="202" step="0.1" required inputmode="decimal">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block mt-3">
+                            <i class="fa-solid fa-leaf"></i> <span data-i18n="btn_predict_crop">Recommend Best Crop</span>
+                        </button>
+                    </form>
+                </div>
+
+                <div class="glass-card">
+                    <h2><i class="fa-solid fa-ranking-star text-gold"></i> <span data-i18n="crop_res_title">Recommended Crop</span></h2>
+                    <div id="crop-placeholder" class="placeholder-box">
+                        <i class="fa-solid fa-wheat-field placeholder-icon"></i>
+                        <p data-i18n="crop_placeholder">Submit environmental inputs to view optimal crop suitability ranking.</p>
+                    </div>
+
+                    <div id="crop-output" class="hidden">
+                        <div class="crop-winner">
+                            <span class="tag" data-i18n="crop_winner_tag">Top Recommended Crop</span>
+                            <h2 class="winner-title" id="crop-winner-name">Rice</h2>
+                            <p class="winner-conf"><span data-i18n="crop_winner_prob">Model Probability</span>: <strong id="crop-winner-conf">98.5%</strong></p>
+                        </div>
+
+                        <div class="top3-list mt-3">
+                            <h4><span data-i18n="crop_top3_title">Top 3 Crop Alternatives</span></h4>
+                            <div id="top3-container"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- JS Application Logic -->
+    <script src="{{ url_for('static', filename='app.js') }}?v=4.0"></script>
+</body>
+</html>
