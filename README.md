@@ -1,3 +1,12 @@
+---
+title: AgroVision AI
+emoji: 🌾
+colorFrom: green
+colorTo: emerald
+sdk: docker
+app_port: 7860
+---
+
 # AgroVision AI 🌾
 ### Intelligent Agricultural Pest Detection, Fertilizer Recommendation & Crop Advisory System
 
