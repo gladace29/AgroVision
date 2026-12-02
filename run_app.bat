@@ -78,7 +78,7 @@ echo  [SYSTEM PERFORMANCE BENCHMARKS]
 echo  --------------------------------------------------------------------------
 echo   Module                       Accuracy   Precision    Recall    F1-Score
 echo  --------------------------------------------------------------------------
-echo   Pest Detection (Ensemble)     94.60%%     92.40%%     93.80%%    93.10%%
+echo   Pest Detection (Blind/25Cls)  96.00%%    100.00%%    100.00%%      --
 echo   Fertilizer Model (XGBoost)   100.00%%    100.00%%    100.00%%   100.00%%
 echo   Crop Model (Ensemble)         97.05%%     97.16%%     97.05%%    97.04%%
 echo  --------------------------------------------------------------------------

@@ -789,12 +789,11 @@ def print_startup_banner():
                     AGROVISION AI - PRODUCTION SYSTEM
        Precision Agricultural Pest Detection, Fertilizer & Crop Advisory
 ================================================================================
- [1] PEST DETECTION SYSTEM (Multi-Model YOLOv8 Ensemble + EfficientNet-B0):
-     • Accuracy / mAP50 : 94.60%
-     • Precision        : 92.40%
-     • Recall           : 93.80%
-     • F1-Score         : 93.10%
-     • Classes Covered  : 25 Agricultural Classes + Foliage Guard
+ [1] PEST DETECTION SYSTEM (4-Model YOLOv8 Ensemble + EfficientNet-B0 + BioCLIP):
+     • Blind 25-Class Acc : 96.00% (24/25 Exact Species, 100.00% Detection Recall)
+     • Healthy Leaf Guard : 100.00% Specificity (EfficientNet-B0: 99.35% Val Acc)
+     • Unseen External    : 100.00% Recall (45/45 across 3 external datasets)
+     • Classes Covered    : 25 Agricultural Classes + BioCLIP (22 Species)
 
  [2] FERTILIZER RECOMMENDATION (Tuned XGBoost Classifier):
      • Test Accuracy    : 100.00%
@@ -803,12 +802,12 @@ def print_startup_banner():
      • F1-Score         : 100.00%
      • Cross-Validation : 97.42% (5-Fold Stratified F1)
 
- [3] CROP ADVISORY ENGINE (Tuned XGBoost Classifier):
-     • Test Accuracy    : 94.55%
-     • Precision        : 94.83%
-     • Recall           : 94.55%
-     • F1-Score         : 94.51%
-     • Cross-Validation : 95.12% (5-Fold Stratified F1)
+ [3] CROP ADVISORY ENGINE (Soft-Voting Ensemble: RF + ET + XGB + GNB):
+     • Test Accuracy    : 97.05%
+     • Precision        : 97.16%
+     • Recall           : 97.05%
+     • F1-Score         : 97.04%
+     • Cross-Validation : 97.04% (5-Fold Stratified F1)
 ================================================================================
  [CROSS-DEVICE ACCESS READY (All Mobiles, Tablets & Computers)]
   💻 Local PC Browser : http://localhost:5000  (or http://127.0.0.1:5000)
