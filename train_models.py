@@ -35,9 +35,10 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 # Configuration
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CONFIG = {
-    'models_dir': r"c:\Users\godgl\Downloads\Aks_friend\models",
-    'dataset_dir': r"c:\Users\godgl\Downloads\Aks_friend\dataset",
+    'models_dir': os.path.join(BASE_DIR, "models"),
+    'dataset_dir': os.path.join(BASE_DIR, "dataset"),
     'test_size': 0.2,
     'random_state': 42,
     'cv_folds': 5,
@@ -260,22 +261,40 @@ def train_crop_model():
         logger.info(f"Test set: {Xc_test.shape[0]} samples")
         logger.info(f"Number of crop classes: {len(le_crop_label.classes_)}")
 
-        # Hyperparameter tuning
+        # Hyperparameter tuning + Soft-Voting Ensemble (XGBoost + RandomForest + ExtraTrees + GaussianNB)
         logger.info("Performing hyperparameter tuning for crop model...")
+        from sklearn.ensemble import RandomForestClassifier, ExtraTreesClassifier, VotingClassifier
+        from sklearn.naive_bayes import GaussianNB
+
         param_grid = {
-            'max_depth': [6, 7, 8],
+            'max_depth': [4, 6],
             'learning_rate': [0.05, 0.1],
-            'n_estimators': [100, 150]
+            'n_estimators': [200, 300]
         }
 
-        xgb_base = XGBClassifier(random_state=CONFIG['random_state'], eval_metric='mlogloss')
+        xgb_base = XGBClassifier(
+            subsample=0.85,
+            colsample_bytree=0.85,
+            random_state=CONFIG['random_state'],
+            eval_metric='mlogloss'
+        )
         grid_search = GridSearchCV(xgb_base, param_grid, cv=3, scoring='f1_weighted', n_jobs=-1, verbose=1)
         grid_search.fit(Xc_train, yc_train)
 
-        logger.info(f"✓ Best parameters: {grid_search.best_params_}")
-        logger.info(f"✓ Best CV Score: {grid_search.best_score_:.4f}")
+        logger.info(f"✓ Best XGB parameters: {grid_search.best_params_}")
+        logger.info(f"✓ Best XGB CV Score: {grid_search.best_score_:.4f}")
 
-        xgb_crop = grid_search.best_estimator_
+        xgb_best = grid_search.best_estimator_
+        rf_crop = RandomForestClassifier(n_estimators=150, max_depth=14, random_state=CONFIG['random_state'], n_jobs=-1)
+        et_crop = ExtraTreesClassifier(n_estimators=150, max_depth=16, random_state=CONFIG['random_state'], n_jobs=-1)
+        gnb_crop = GaussianNB()
+
+        xgb_crop = VotingClassifier(
+            estimators=[('rf', rf_crop), ('et', et_crop), ('xgb', xgb_best), ('gnb', gnb_crop)],
+            voting='soft',
+            weights=[2, 2, 1, 1]
+        )
+        xgb_crop.fit(Xc_train, yc_train)
 
         # Predictions
         yc_pred = xgb_crop.predict(Xc_test)
@@ -296,10 +315,10 @@ def train_crop_model():
         cv_scores = cross_val_score(xgb_crop, Xc_train, yc_train, cv=CONFIG['cv_folds'], scoring='f1_weighted')
         logger.info(f"  CV Scores (F1): {cv_scores.mean():.4f} (+/- {cv_scores.std():.4f})")
 
-        # Feature importance
+        # Feature importance (from tuned XGBoost component)
         feature_importance = pd.DataFrame({
             'feature': available_features,
-            'importance': xgb_crop.feature_importances_
+            'importance': xgb_best.feature_importances_
         }).sort_values('importance', ascending=False)
 
         logger.info(f"\nTop 5 Important Features:")
@@ -321,7 +340,7 @@ def train_crop_model():
         }
 
         crop_model_path = os.path.join(CONFIG['models_dir'], "crop_model.joblib")
-        joblib.dump(crop_pipeline, crop_model_path)
+        joblib.dump(crop_pipeline, crop_model_path, compress=3)
         logger.info(f"\n✓ Crop model saved to: {crop_model_path}")
 
         return crop_pipeline

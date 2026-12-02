@@ -41,11 +41,11 @@
   },
   "crop_model": {
     "algorithm": "XGBoost Classifier",
-    "accuracy": 94.55,
-    "f1_score": 0.9451,
-    "precision": 0.9483,
-    "recall": 0.9455,
-    "cv_score": 0.9512,
+    "accuracy": 97.05,
+    "f1_score": 0.9704,
+    "precision": 0.9716,
+    "recall": 0.9705,
+    "cv_score": 0.9704,
     "supported_crops": [
       "apple",
       "banana",
@@ -71,5 +71,5 @@
       "watermelon"
     ]
   },
-  "training_date": "2026-10-09T13:37:41.776779"
+  "training_date": "2026-12-02T10:06:08.144819"
 }

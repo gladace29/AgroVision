@@ -153,9 +153,11 @@ class BioCLIPSpeciesClassifier:
         probs = res["probs"]
         cur_lower = (current_species or "").lower()
 
-        # 1. Aphid vs Whitefly disambiguation
-        if "aphid" in cur_lower and probs.get("whitefly", 0.0) > probs.get("aphid", 0.0) and probs.get("whitefly", 0.0) >= 0.45:
-            return "whitefly", round(probs["whitefly"] * 100.0, 1)
+        # 1. Aphid vs Whitefly disambiguation (when YOLO specialist lacks a whitefly class)
+        wf_p = probs.get("whitefly", 0.0)
+        ap_p = probs.get("aphid", 0.0)
+        if "aphid" in cur_lower and wf_p >= 0.10 and wf_p > ap_p * 2.5:
+            return "whitefly", round(max(wf_p, yolo_conf_pct / 100.0) * 100.0, 1)
 
         # 2. High-certainty BioCLIP upgrade for weak/uncertain YOLO detections (< 60%)
         if yolo_conf_pct < 60.0 and top_prob >= 0.80 and top_sp != cur_lower:

@@ -80,7 +80,7 @@ echo   Module                       Accuracy   Precision    Recall    F1-Score
 echo  --------------------------------------------------------------------------
 echo   Pest Detection (Ensemble)     94.60%%     92.40%%     93.80%%    93.10%%
 echo   Fertilizer Model (XGBoost)   100.00%%    100.00%%    100.00%%   100.00%%
-echo   Crop Model (XGBoost)          94.55%%     94.83%%     94.55%%    94.51%%
+echo   Crop Model (Ensemble)         97.05%%     97.16%%     97.05%%    97.04%%
 echo  --------------------------------------------------------------------------
 echo.
 echo Starting multi-device application server (Localhost ^& Wi-Fi LAN)...
