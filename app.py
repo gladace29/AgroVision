@@ -698,14 +698,43 @@ def generate_tamil_voice_assistant(detections: List[Dict], severity_assessment: 
         low_conf_notice_ta = "கணிப்பு நம்பகத்தன்மை குறைவாக உள்ளதால், தெளிவான புகைப்படத்தை மீண்டும் பதிவேற்றவும்."
         low_conf_ph = "Thelivaana photovai meendum upload seyyavum."
 
-    # Pure Tamil Unicode script (Zero ASCII digits: all numbers written as Tamil words)
+    # Pest-specific Biological Control & Chemical Pesticide from knowledge base
+    bio_en = str(primary.get("biological_control") or "Apply Neem seed kernel extract 5 percent or release Trichogramma parasitoids.").strip()
+    chem_en = str(primary.get("chemical_recommendation") or primary.get("chemical_pesticide") or "Consult local agricultural officer for targeted selective pesticide.").strip()
+    bio_ta = str(primary.get("biological_control_ta") or "வேப்பங்கொட்டை சாறு 5 சதவீதம் அல்லது வேப்ப எண்ணெய் தெளிக்கவும்.").strip()
+    chem_ta = str(primary.get("chemical_recommendation_ta") or "பரிந்துரைக்கப்பட்ட பூச்சிக்கொல்லி மருந்தை வேளாண் அலுவலர் ஆலோசனைப்படி தெளிக்கவும்.").strip()
+
+    def _clean_tts_en(txt: str) -> str:
+        return (
+            txt.replace("@", "at ")
+               .replace("%", " percent")
+               .replace("ml/L", "milliliters per liter")
+               .replace("g/L", "grams per liter")
+               .replace("kg/acre", "kilograms per acre")
+               .replace(";", ".")
+        )
+
+    def _clean_tts_ta(txt: str) -> str:
+        return (
+            txt.replace("@", "அளவு ")
+               .replace("%", " சதவீதம்")
+               .replace(";", ",")
+        )
+
+    bio_en_tts = _clean_tts_en(bio_en)
+    chem_en_tts = _clean_tts_en(chem_en)
+    bio_ta_tts = _clean_tts_ta(bio_ta)
+    chem_ta_tts = _clean_tts_ta(chem_ta)
+
+    # Pure Tamil Unicode script (Zero ASCII digits for header + pest-specific bio & chemical advice)
     tamil_speech = (
         f"வணக்கம் விவசாயி அவர்களே... "
         f"உங்கள் பயிரில், {p_ta} கண்டறியப்பட்டுள்ளது... "
         f"பாதிப்பு அளவு, {sev_spoken}... "
         f"கணிப்பு நம்பகத்தன்மை {conf_ta} சதவீதம்... "
         f"{urgency_spoken} "
-        f"{remedy_ta} "
+        f"இயற்கை கட்டுப்பாட்டு முறை: {bio_ta_tts}... "
+        f"வேதியியல் பூச்சிக்கொல்லி பரிந்துரை: {chem_ta_tts}... "
         f"{low_conf_notice_ta}"
     ).strip()
 
@@ -716,7 +745,7 @@ def generate_tamil_voice_assistant(detections: List[Dict], severity_assessment: 
         f"Baathippu alavu, {sev_ph}... "
         f"Kanippu nambagath-thanmai {conf_ph} saatheedham... "
         f"{urgency_ph} "
-        f"{remedy_ph} "
+        f"Iyarkai kattuppaadu matrum marundhu parindhurai: {bio_en_tts}. {chem_en_tts}. "
         f"{low_conf_ph}"
     ).strip()
 
@@ -724,7 +753,9 @@ def generate_tamil_voice_assistant(detections: List[Dict], severity_assessment: 
         f"Hello Farmer! {p_name} has been detected on your crop foliage. "
         f"Severity level is {sev_level} severity. "
         f"AI detection confidence is {conf_num} percent. "
-        f"Action urgency: {severity_assessment.get('urgency')}."
+        f"Action urgency: {severity_assessment.get('urgency')}. "
+        f"Biological control: {bio_en_tts}. "
+        f"Chemical pesticide recommendation: {chem_en_tts}."
     )
 
     audio_url = synthesize_tamil_speech_file(tamil_speech)
