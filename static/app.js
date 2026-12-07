@@ -22,6 +22,7 @@ let lastFertResult = null;
 let lastCropResult = null;
 let activeVoiceUtterance = null;
 let isAudioSpeaking = false;
+let VOICE_LANG = CURRENT_LANG;
 
 /* ==========================================================================
    I18N Localization Dictionary
@@ -699,6 +700,7 @@ function showToast(message, type = 'info') {
    ========================================================================== */
 function setLanguage(lang) {
     CURRENT_LANG = (lang === 'ta') ? 'ta' : 'en';
+    VOICE_LANG = CURRENT_LANG;
     try {
         localStorage.setItem('agrovision_lang', CURRENT_LANG);
     } catch (e) {
@@ -1056,11 +1058,11 @@ async function analyzePestImage() {
             lastPestResult = data;
             renderPestResult(data);
 
-            // Auto-voice trigger: Always autoplay pure Tamil voice immediately
+            // Auto-voice trigger: Autoplay in active voice language (Tamil or English)
             const autoVoiceToggle = document.getElementById("auto-voice-toggle");
             if (!autoVoiceToggle || autoVoiceToggle.checked) {
                 setTimeout(() => {
-                    playVoiceAssistant('ta');
+                    playVoiceAssistant(VOICE_LANG);
                 }, 300);
             }
         } else {
@@ -1077,8 +1079,18 @@ async function analyzePestImage() {
 }
 
 /* ==========================================================================
-   Left-Side Pure Tamil Voice Assistant Renderer
+   Left-Side Bilingual (Tamil / English) Voice Assistant Renderer
    ========================================================================== */
+function setVoiceLanguage(lang) {
+    VOICE_LANG = (lang === 'en') ? 'en' : 'ta';
+    stopVoiceAssistant();
+    renderVoiceAssistantCard();
+    if (lastPestResult) {
+        playVoiceAssistant(VOICE_LANG);
+    }
+}
+window.setVoiceLanguage = setVoiceLanguage;
+
 function renderVoiceAssistantCard(va = null) {
     const container = document.getElementById("left-voice-container");
     if (!container) return;
@@ -1087,12 +1099,39 @@ function renderVoiceAssistantCard(va = null) {
         va = lastPestResult.voice_assistant;
     }
 
-    const audioUrl = (va && va.audio_url) ? va.audio_url : getFallbackTamilAudioUrl(lastPestResult);
-    const spokenText = (va && va.tamil_speech) ? va.tamil_speech : "வணக்கம் விவசாயி அவர்களே... உங்கள் பயிரில் பூச்சி மற்றும் பாதிப்பை கண்டறிய, மேலே உள்ள பகுதியில் புகைப்படத்தை பதிவேற்றி 'Detect Pest & Severity' பொத்தானை அழுத்தவும்.";
+    const isEn = (VOICE_LANG === 'en');
+    const audioUrl = isEn
+        ? ((va && va.english_audio_url) ? va.english_audio_url : '')
+        : ((va && va.audio_url) ? va.audio_url : getFallbackTamilAudioUrl(lastPestResult));
+
+    const defaultTaText = "வணக்கம் விவசாயி அவர்களே... உங்கள் பயிரில் பூச்சி மற்றும் பாதிப்பை கண்டறிய, மேலே உள்ள பகுதியில் புகைப்படத்தை பதிவேற்றி 'Detect Pest & Severity' பொத்தானை அழுத்தவும்.";
+    const defaultEnText = "Hello Farmer! Upload a crop or leaf image above and click 'Detect Pest & Severity' to run AI pest identification and receive English or Tamil voice guidance.";
+
+    const spokenText = isEn
+        ? ((va && va.english_speech) ? va.english_speech : defaultEnText)
+        : ((va && va.tamil_speech) ? va.tamil_speech : defaultTaText);
+
+    const titleText = isEn
+        ? "English Voice Assistant"
+        : "தமிழ் குரல் உதவியாளர் (Tamil Voice Assistant)";
+    const subText = isEn
+        ? "Direct English Audio Advisory for Farmers"
+        : "விவசாயிகளுக்கான நேரடி தமிழ் குரல் வழிகாட்டல்";
+    const playBtnText = isEn
+        ? "Play English Voice"
+        : "தமிழில் கேட்க (Play Tamil Voice)";
+    const transcriptLabel = isEn
+        ? "English Spoken Transcript:"
+        : "பேசப்படும் நேரடி தமிழ் குரல் உரை (Tamil Spoken Transcript):";
+    const autoLabel = isEn
+        ? "Autoplay Active"
+        : "தானியங்கி குரல் இயக்கம் (Autoplay Active)";
+    const stopLabel = isEn ? "Stop" : "நிறுத்து (Stop)";
+    const badgeLabel = isEn ? "HD English Voice" : "HD தமிழ் குரல் (Neural Audio)";
 
     container.innerHTML = `
         <div class="voice-assistant-card" style="background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%); border: 1.5px solid #86efac; border-radius: 12px; padding: 1.15rem; box-shadow: 0 2px 8px rgba(16, 185, 129, 0.08);">
-            <!-- Native Neural Tamil Audio Tag -->
+            <!-- Native Neural Audio Tag -->
             <audio id="tamil-voice-audio" preload="auto" src="${audioUrl}"></audio>
 
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; border-bottom: 1px solid #bbf7d0; padding-bottom: 0.65rem; flex-wrap: wrap; gap: 0.5rem;">
@@ -1102,14 +1141,18 @@ function renderVoiceAssistantCard(va = null) {
                     </div>
                     <div>
                         <h4 style="margin: 0; font-size: 1.02rem; color: #064e3b; display: flex; align-items: center; gap: 0.4rem;">
-                            <span>தமிழ் குரல் உதவியாளர் (Tamil Voice Assistant)</span>
+                            <span>${titleText}</span>
                         </h4>
-                        <span style="font-size: 0.76rem; color: #047857; font-weight: 500;">விவசாயிகளுக்கான நேரடி தமிழ் குரல் வழிகாட்டல்</span>
+                        <span style="font-size: 0.76rem; color: #047857; font-weight: 500;">${subText}</span>
                     </div>
                 </div>
                 <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                    <div style="display: inline-flex; background: #ffffff; border: 1px solid #86efac; border-radius: 999px; padding: 2px; gap: 2px;">
+                        <button type="button" id="voice-switch-ta" onclick="setVoiceLanguage('ta')" style="border: none; border-radius: 999px; padding: 0.22rem 0.65rem; font-size: 0.75rem; font-weight: 700; cursor: pointer; background: ${!isEn ? '#16a34a' : 'transparent'}; color: ${!isEn ? '#ffffff' : '#065f46'};">தமிழ்</button>
+                        <button type="button" id="voice-switch-en" onclick="setVoiceLanguage('en')" style="border: none; border-radius: 999px; padding: 0.22rem 0.65rem; font-size: 0.75rem; font-weight: 700; cursor: pointer; background: ${isEn ? '#16a34a' : 'transparent'}; color: ${isEn ? '#ffffff' : '#065f46'};">English</button>
+                    </div>
                     <span class="badge" style="font-size: 0.74rem; padding: 0.2rem 0.55rem; background: #dcfce7; color: #15803d; border: 1px solid #86efac; border-radius: 6px; font-weight: 600;">
-                        <i class="fa-solid fa-microphone-lines"></i> HD தமிழ் குரல் (Neural Audio)
+                        <i class="fa-solid fa-microphone-lines"></i> ${badgeLabel}
                     </span>
                 </div>
             </div>
@@ -1117,15 +1160,15 @@ function renderVoiceAssistantCard(va = null) {
             <!-- Voice Controls & Auto-Play Switch -->
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 0.85rem; flex-wrap: wrap;">
                 <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
-                    <button class="btn btn-primary" id="btn-play-voice-ta" onclick="playVoiceAssistant('ta')" style="padding: 0.55rem 1.4rem; font-size: 0.95rem; display: flex; align-items: center; gap: 0.5rem; background: #16a34a; border-color: #15803d; color: #ffffff; font-weight: 700; box-shadow: 0 2px 8px rgba(22, 163, 74, 0.35); border-radius: 8px;">
-                        <i class="fa-solid fa-volume-high"></i> <span>தமிழில் கேட்க (Play Tamil Voice)</span>
+                    <button class="btn btn-primary" id="btn-play-voice-ta" onclick="playVoiceAssistant(VOICE_LANG)" style="padding: 0.55rem 1.4rem; font-size: 0.95rem; display: flex; align-items: center; gap: 0.5rem; background: #16a34a; border-color: #15803d; color: #ffffff; font-weight: 700; box-shadow: 0 2px 8px rgba(22, 163, 74, 0.35); border-radius: 8px;">
+                        <i class="fa-solid fa-volume-high"></i> <span>${playBtnText}</span>
                     </button>
                     <button class="btn btn-outline hidden" id="btn-stop-voice" onclick="stopVoiceAssistant()" style="padding: 0.5rem 0.9rem; font-size: 0.88rem; background: #fee2e2; border-color: #fca5a5; color: #dc2626; border-radius: 8px;">
-                        <i class="fa-solid fa-stop"></i> <span>நிறுத்து (Stop)</span>
+                        <i class="fa-solid fa-stop"></i> <span>${stopLabel}</span>
                     </button>
                     <label class="auto-voice-toggle-wrap" style="display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; color: #166534; cursor: pointer; user-select: none; background: #ffffff; padding: 0.35rem 0.65rem; border-radius: 6px; border: 1px solid #bbf7d0; font-weight: 500;">
                         <input type="checkbox" id="auto-voice-toggle" checked style="width: 15px; height: 15px; accent-color: #16a34a; cursor: pointer;">
-                        <span><i class="fa-solid fa-bolt text-gold"></i> தானியங்கி குரல் இயக்கம் (Autoplay Active)</span>
+                        <span><i class="fa-solid fa-bolt text-gold"></i> ${autoLabel}</span>
                     </label>
                 </div>
 
@@ -1139,10 +1182,10 @@ function renderVoiceAssistantCard(va = null) {
                 </div>
             </div>
 
-            <!-- Spoken Script Box (Pure Tamil Only) -->
+            <!-- Spoken Script Box -->
             <div class="tamil-transcript-box" style="background: #ffffff; border: 1px solid #bbf7d0; border-radius: 8px; padding: 0.85rem 1rem;">
                 <div style="font-size: 0.74rem; color: #047857; font-weight: 600; text-transform: uppercase; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.35rem;">
-                    <i class="fa-solid fa-quote-left text-green"></i> பேசப்படும் நேரடி தமிழ் குரல் உரை (Tamil Spoken Transcript):
+                    <i class="fa-solid fa-quote-left text-green"></i> ${transcriptLabel}
                 </div>
                 <div id="speech-text-ta" style="font-size: 0.95rem; color: #0f172a; line-height: 1.6; font-weight: 500; font-family: 'Inter', sans-serif;">
                     ${spokenText}
@@ -1505,10 +1548,39 @@ function getFallbackTamilAudioUrl(data) {
     return '/static/audio_cache/tamil_voice_default.mp3';
 }
 
-function playVoiceAssistant(langKey = 'ta') {
+function playVoiceAssistant(langKey = VOICE_LANG) {
     stopVoiceAssistant();
 
+    const targetLang = (langKey === 'en') ? 'en' : 'ta';
     const va = (lastPestResult && lastPestResult.voice_assistant) ? lastPestResult.voice_assistant : {};
+
+    if (targetLang === 'en') {
+        const defaultEnText = "Hello Farmer! Upload a crop or leaf image above and click Detect Pest and Severity to run AI pest identification.";
+        const enText = va.english_speech || defaultEnText;
+        const enAudioUrl = va.english_audio_url || '';
+        if (enAudioUrl) {
+            let audioPlayer = document.getElementById("tamil-voice-audio");
+            if (!audioPlayer) {
+                audioPlayer = new Audio(enAudioUrl);
+                audioPlayer.id = "tamil-voice-audio";
+                document.body.appendChild(audioPlayer);
+            } else {
+                audioPlayer.src = enAudioUrl;
+            }
+            updateVoiceUIState(true);
+            audioPlayer.onended = () => updateVoiceUIState(false);
+            audioPlayer.onpause = () => updateVoiceUIState(false);
+            audioPlayer.onerror = () => playEnglishSpeech(enText);
+            const p = audioPlayer.play();
+            if (p !== undefined) {
+                p.catch(() => playEnglishSpeech(enText));
+            }
+            return;
+        }
+        playEnglishSpeech(enText);
+        return;
+    }
+
     const audioUrl = va.audio_url || getFallbackTamilAudioUrl(lastPestResult);
     console.log("Playing Pure Tamil Neural Audio:", audioUrl);
 

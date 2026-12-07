@@ -539,6 +539,41 @@ def synthesize_tamil_speech_file(text: str) -> Optional[str]:
 
     return None
 
+def synthesize_english_speech_file(text: str) -> Optional[str]:
+    """
+    Generates natural Indian-English neural audio using edge_tts (en-IN-PrabhatNeural).
+    Caches audio by text MD5 hash; returns None cleanly if offline so browser Web Speech plays.
+    """
+    if not text or len(text.strip()) == 0:
+        return None
+    try:
+        h = hashlib.md5(text.encode("utf-8")).hexdigest()[:12]
+        filename = f"english_voice_{h}.mp3"
+        filepath = os.path.join(AUDIO_CACHE_DIR, filename)
+
+        if os.path.exists(filepath) and os.path.getsize(filepath) > 1000:
+            return f"/static/audio_cache/{filename}"
+
+        import edge_tts
+        import concurrent.futures
+
+        async def _save():
+            comm = edge_tts.Communicate(text, voice="en-IN-PrabhatNeural", rate="-4%")
+            await comm.save(filepath)
+
+        def _runner():
+            asyncio.run(_save())
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=1) as executor:
+            future = executor.submit(_runner)
+            future.result(timeout=4.0)
+
+        if os.path.exists(filepath) and os.path.getsize(filepath) > 1000:
+            return f"/static/audio_cache/{filename}"
+    except Exception as e:
+        logger.warning(f"Neural English TTS generation note: {e}")
+    return None
+
 def num_to_tamil_words(n: float) -> Tuple[str, str]:
     """
     Converts numbers 0-100 into both Tamil Unicode words and Phonetic Tamil words.
@@ -601,12 +636,14 @@ def generate_tamil_voice_assistant(detections: List[Dict], severity_assessment: 
             "Hello Farmer! No pests were detected on your crop. Foliage is verified completely healthy with 98 percent AI confidence."
         )
         audio_url = synthesize_tamil_speech_file(tamil_speech)
+        english_audio_url = synthesize_english_speech_file(english_speech)
         return {
             "tamil_speech": tamil_speech,
             "phonetic_speech": phonetic_speech,
             "tanglish_speech": phonetic_speech,
             "english_speech": english_speech,
             "audio_url": audio_url,
+            "english_audio_url": english_audio_url,
             "detected_pest_ta": "பூச்சி இல்லை (Clean Foliage)",
             "detected_pest_tanglish": "Poochie illai (Healthy leaf)",
             "severity_ta": severity_assessment.get("label_ta", "ஆரோக்கியம்"),
@@ -691,6 +728,7 @@ def generate_tamil_voice_assistant(detections: List[Dict], severity_assessment: 
     )
 
     audio_url = synthesize_tamil_speech_file(tamil_speech)
+    english_audio_url = synthesize_english_speech_file(english_speech)
 
     return {
         "tamil_speech": tamil_speech,
@@ -698,6 +736,7 @@ def generate_tamil_voice_assistant(detections: List[Dict], severity_assessment: 
         "tanglish_speech": phonetic_speech,
         "english_speech": english_speech,
         "audio_url": audio_url,
+        "english_audio_url": english_audio_url,
         "detected_pest_ta": p_ta,
         "detected_pest_tanglish": p_tanglish,
         "severity_ta": sev_ta,
