@@ -518,7 +518,7 @@ def synthesize_tamil_speech_file(text: str) -> Optional[str]:
 
         with concurrent.futures.ThreadPoolExecutor(max_workers=1) as executor:
             future = executor.submit(_runner)
-            future.result(timeout=4.0)
+            future.result(timeout=12.0)
 
         if os.path.exists(filepath) and os.path.getsize(filepath) > 1000:
             return f"/static/audio_cache/{filename}"
@@ -566,7 +566,7 @@ def synthesize_english_speech_file(text: str) -> Optional[str]:
 
         with concurrent.futures.ThreadPoolExecutor(max_workers=1) as executor:
             future = executor.submit(_runner)
-            future.result(timeout=4.0)
+            future.result(timeout=12.0)
 
         if os.path.exists(filepath) and os.path.getsize(filepath) > 1000:
             return f"/static/audio_cache/{filename}"
