@@ -39,6 +39,19 @@ def main():
     with open(os.path.join(OUT_DIR, "index.html"), "w", encoding="utf-8") as f:
         f.write(html)
 
+    login_src = os.path.join(BASE_DIR, "templates", "login.html")
+    if os.path.exists(login_src):
+        with open(login_src, "r", encoding="utf-8") as f:
+            lhtml = f.read()
+        lhtml = re.sub(
+            r"""\{\{\s*url_for\(\s*['"]static['"]\s*,\s*filename=['"]([^'"]+)['"]\s*\)\s*\}\}""",
+            r"/static/\1",
+            lhtml,
+        )
+        lhtml = lhtml.replace("<script>", '<script src="/config.js"></script>\n    <script>', 1)
+        with open(os.path.join(OUT_DIR, "login.html"), "w", encoding="utf-8") as f:
+            f.write(lhtml)
+
     print(f"Built Netlify static bundle at: {OUT_DIR}")
 
 

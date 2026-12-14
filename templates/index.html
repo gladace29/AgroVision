@@ -38,17 +38,28 @@
             <button class="nav-btn" data-tab="crop-tab" role="tab" aria-selected="false">
                 <i class="fa-solid fa-wheat-awn"></i> <span class="tab-text" data-i18n="tab_crop">பயிர் வழிகாட்டல்</span>
             </button>
+            <button class="nav-btn" data-tab="history-tab" role="tab" aria-selected="false">
+                <i class="fa-solid fa-clock-rotate-left"></i> <span class="tab-text" data-i18n="tab_history">History</span>
+            </button>
         </nav>
 
-        <!-- Prominent Language Switcher (Top-Right Header) -->
-        <div class="lang-switch-container" id="lang-switcher" role="group" aria-label="Select Language">
-            <span class="lang-badge-icon"><i class="fa-solid fa-globe"></i></span>
-            <button type="button" class="lang-pill-btn active" id="lang-btn-ta" onclick="setLanguage('ta')">
-                <span class="lang-flag">🇮🇳</span> தமிழ்
-            </button>
-            <button type="button" class="lang-pill-btn" id="lang-btn-en" onclick="setLanguage('en')">
-                <span class="lang-flag">🇬🇧</span> English
-            </button>
+        <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
+            <!-- Prominent Language Switcher (Top-Right Header) -->
+            <div class="lang-switch-container" id="lang-switcher" role="group" aria-label="Select Language">
+                <span class="lang-badge-icon"><i class="fa-solid fa-globe"></i></span>
+                <button type="button" class="lang-pill-btn active" id="lang-btn-ta" onclick="setLanguage('ta')">
+                    <span class="lang-flag">🇮🇳</span> தமிழ்
+                </button>
+                <button type="button" class="lang-pill-btn" id="lang-btn-en" onclick="setLanguage('en')">
+                    <span class="lang-flag">🇬🇧</span> English
+                </button>
+            </div>
+            <!-- Auth Header Box -->
+            <div id="auth-header-box" style="display:flex; align-items:center; gap:0.45rem;">
+                <a href="/login" class="btn btn-outline" style="padding: 0.42rem 0.85rem; font-size: 0.84rem; text-decoration: none; border-radius: 999px;">
+                    <i class="fa-solid fa-user"></i> Sign In
+                </a>
+            </div>
         </div>
     </header>
 
@@ -338,6 +349,28 @@
                             <div id="top3-container"></div>
                         </div>
                     </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: PREDICTION HISTORY -->
+        <section id="history-tab" class="tab-content">
+            <div class="glass-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem; border-bottom:1px solid #e2e8f0; padding-bottom:0.75rem;">
+                    <div>
+                        <h2 style="margin:0;"><i class="fa-solid fa-clock-rotate-left text-green"></i> <span>Account Activity History</span></h2>
+                        <p class="subtext" style="margin:0.2rem 0 0;">Saved pest detections, fertilizer recommendations, and crop predictions for your account.</p>
+                    </div>
+                    <div id="history-controls" style="display:flex; gap:0.45rem; flex-wrap:wrap; align-items:center;">
+                        <button type="button" class="btn btn-outline" onclick="loadUserHistory('')" style="padding:0.35rem 0.75rem; font-size:0.84rem;">All</button>
+                        <button type="button" class="btn btn-outline" onclick="loadUserHistory('pest')" style="padding:0.35rem 0.75rem; font-size:0.84rem;">Pest</button>
+                        <button type="button" class="btn btn-outline" onclick="loadUserHistory('fertilizer')" style="padding:0.35rem 0.75rem; font-size:0.84rem;">Fertilizer</button>
+                        <button type="button" class="btn btn-outline" onclick="loadUserHistory('crop')" style="padding:0.35rem 0.75rem; font-size:0.84rem;">Crop</button>
+                        <button type="button" class="btn btn-outline" id="btn-clear-history" onclick="clearUserHistory()" style="padding:0.35rem 0.75rem; font-size:0.84rem; color:#dc2626; border-color:#fca5a5;">Clear All</button>
+                    </div>
+                </div>
+                <div id="history-list" class="placeholder-box" style="text-align:left;">
+                    <p>Sign in to view and store your prediction history.</p>
                 </div>
             </div>
         </section>

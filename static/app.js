@@ -5,6 +5,11 @@
 // Optional external backend URL when frontend is hosted separately (e.g. Netlify)
 const AGROVISION_API_BASE = (window.AGROVISION_API_BASE || "").replace(/\/+$/, "");
 
+function getAuthHeaders(extra = {}) {
+    const token = localStorage.getItem("agrovision_token");
+    return token ? Object.assign({ "X-Auth-Token": token }, extra) : extra;
+}
+
 // Language State Management - Default to Tamil ('ta')
 let CURRENT_LANG = 'ta';
 try {
@@ -751,6 +756,7 @@ window.setLanguage = setLanguage;
 document.addEventListener("DOMContentLoaded", () => {
     initTabs();
     initDropzone();
+    initAuthUI();
     // Render voice assistant immediately under the detector on the left
     renderVoiceAssistantCard();
     // Initialize language from storage or default
@@ -779,6 +785,9 @@ function switchTab(tabId) {
 
     if (activeBtn) activeBtn.classList.add("active");
     if (activeTab) activeTab.classList.add("active");
+    if (tabId === "history-tab") {
+        loadUserHistory(CURRENT_HISTORY_FILTER);
+    }
 }
 
 /* ==========================================================================
@@ -1050,6 +1059,7 @@ async function analyzePestImage() {
     try {
         const res = await fetch(`${AGROVISION_API_BASE}/api/detect/pest`, {
             method: "POST",
+            headers: getAuthHeaders(),
             body: formData
         });
         const data = await res.json();
@@ -1718,7 +1728,7 @@ async function predictFertilizer() {
     try {
         const res = await fetch(`${AGROVISION_API_BASE}/api/predict/fertilizer`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: getAuthHeaders({ "Content-Type": "application/json" }),
             body: JSON.stringify(reqBody)
         });
         const data = await res.json();
@@ -1791,7 +1801,7 @@ async function predictCrop() {
     try {
         const res = await fetch(`${AGROVISION_API_BASE}/api/predict/crop`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: getAuthHeaders({ "Content-Type": "application/json" }),
             body: JSON.stringify(reqBody)
         });
         const data = await res.json();
@@ -1837,3 +1847,153 @@ function renderCropResult(data) {
         }, 120);
     }
 }
+
+/* ==========================================================================
+   Account Authentication & Per-User Prediction History
+   ========================================================================== */
+let CURRENT_USER = null;
+let CURRENT_HISTORY_FILTER = "";
+
+async function initAuthUI() {
+    const box = document.getElementById("auth-header-box");
+    const token = localStorage.getItem("agrovision_token");
+    if (!token) {
+        CURRENT_USER = null;
+        renderAuthHeader(box, null);
+        return;
+    }
+    try {
+        const res = await fetch(`${AGROVISION_API_BASE}/api/auth/me`, {
+            headers: getAuthHeaders()
+        });
+        const data = await res.json();
+        if (data && data.authenticated && data.user) {
+            CURRENT_USER = data.user;
+            localStorage.setItem("agrovision_user", JSON.stringify(data.user));
+        } else {
+            CURRENT_USER = null;
+            localStorage.removeItem("agrovision_token");
+            localStorage.removeItem("agrovision_user");
+        }
+    } catch (e) {
+        console.warn("Auth check failed:", e);
+    }
+    renderAuthHeader(box, CURRENT_USER);
+}
+
+function renderAuthHeader(box, user) {
+    if (!box) return;
+    if (user) {
+        box.innerHTML = `
+            <span style="font-size:0.84rem; font-weight:600; color:#065f46; background:#dcfce7; padding:0.38rem 0.75rem; border-radius:999px; border:1px solid #86efac;">
+                <i class="fa-solid fa-user-check"></i> ${user.name}
+            </span>
+            <button type="button" onclick="logoutUser()" class="btn btn-outline" style="padding:0.38rem 0.75rem; font-size:0.82rem; border-radius:999px; color:#dc2626; border-color:#fca5a5;">
+                <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </button>
+        `;
+    } else {
+        box.innerHTML = `
+            <a href="/login" class="btn btn-outline" style="padding:0.42rem 0.85rem; font-size:0.84rem; text-decoration:none; border-radius:999px;">
+                <i class="fa-solid fa-user"></i> Sign In
+            </a>
+            <a href="/login#register" class="btn btn-primary" style="padding:0.42rem 0.85rem; font-size:0.84rem; text-decoration:none; border-radius:999px;">
+                Create Account
+            </a>
+        `;
+    }
+}
+
+async function logoutUser() {
+    try {
+        await fetch(`${AGROVISION_API_BASE}/api/auth/logout`, {
+            method: "POST",
+            headers: getAuthHeaders()
+        });
+    } catch (e) {}
+    localStorage.removeItem("agrovision_token");
+    localStorage.removeItem("agrovision_user");
+    CURRENT_USER = null;
+    renderAuthHeader(document.getElementById("auth-header-box"), null);
+    loadUserHistory("");
+}
+window.logoutUser = logoutUser;
+
+async function loadUserHistory(filterModule = "") {
+    CURRENT_HISTORY_FILTER = filterModule || "";
+    const container = document.getElementById("history-list");
+    if (!container) return;
+
+    const token = localStorage.getItem("agrovision_token");
+    if (!token) {
+        container.innerHTML = `
+            <div style="text-align:center; padding:2rem 1rem;">
+                <i class="fa-solid fa-user-lock" style="font-size:2rem; color:#94a3b8; margin-bottom:0.6rem;"></i>
+                <p style="margin:0 0 1rem; color:#475569;">Sign in or create an account to save your Pest Detection, Fertilizer, and Crop Recommendation history.</p>
+                <a href="/login" class="btn btn-primary" style="text-decoration:none; margin-right:0.5rem;">Sign In</a>
+                <a href="/login#register" class="btn btn-outline" style="text-decoration:none;">Create Account</a>
+            </div>
+        `;
+        return;
+    }
+
+    try {
+        const q = CURRENT_HISTORY_FILTER ? `?module=${encodeURIComponent(CURRENT_HISTORY_FILTER)}` : "";
+        const res = await fetch(`${AGROVISION_API_BASE}/api/history${q}`, {
+            headers: getAuthHeaders()
+        });
+        if (res.status === 401) {
+            localStorage.removeItem("agrovision_token");
+            loadUserHistory("");
+            return;
+        }
+        const data = await res.json();
+        const items = data.items || [];
+        if (items.length === 0) {
+            container.innerHTML = `<p style="text-align:center; color:#64748b; padding:1.5rem;">No saved history entries yet. Run Pest Detection, Fertilizer, or Crop Recommendation to store results here.</p>`;
+            return;
+        }
+        container.innerHTML = items.map(it => {
+            const badgeColor = it.module === "pest" ? "#b45309" : (it.module === "fertilizer" ? "#1d4ed8" : "#15803d");
+            const badgeBg = it.module === "pest" ? "#fef3c7" : (it.module === "fertilizer" ? "#dbeafe" : "#dcfce7");
+            return `
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; padding:0.9rem 1rem; border:1px solid #e2e8f0; border-radius:10px; background:#ffffff; margin-bottom:0.65rem;">
+                    <div>
+                        <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.25rem;">
+                            <span style="font-size:0.74rem; font-weight:700; text-transform:uppercase; padding:0.15rem 0.55rem; border-radius:999px; background:${badgeBg}; color:${badgeColor};">${it.module}</span>
+                            <strong style="font-size:1rem; color:#0f172a;">${it.title}</strong>
+                            ${it.confidence != null ? `<span style="font-size:0.82rem; font-weight:600; color:#16a34a;">(${it.confidence}%)</span>` : ""}
+                        </div>
+                        <div style="font-size:0.86rem; color:#475569;">${it.summary}</div>
+                        <div style="font-size:0.76rem; color:#94a3b8; margin-top:0.25rem;"><i class="fa-regular fa-clock"></i> ${it.created_at}</div>
+                    </div>
+                    <button type="button" onclick="deleteHistoryItem(${it.id})" class="btn btn-outline" style="padding:0.28rem 0.55rem; font-size:0.78rem; color:#dc2626; border-color:#fecaca;" title="Delete">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </div>
+            `;
+        }).join("");
+    } catch (e) {
+        container.innerHTML = `<p style="color:#dc2626;">Could not load history right now.</p>`;
+    }
+}
+window.loadUserHistory = loadUserHistory;
+
+async function deleteHistoryItem(itemId) {
+    await fetch(`${AGROVISION_API_BASE}/api/history/${itemId}`, {
+        method: "DELETE",
+        headers: getAuthHeaders()
+    });
+    loadUserHistory(CURRENT_HISTORY_FILTER);
+}
+window.deleteHistoryItem = deleteHistoryItem;
+
+async function clearUserHistory() {
+    if (!localStorage.getItem("agrovision_token")) return;
+    await fetch(`${AGROVISION_API_BASE}/api/history`, {
+        method: "DELETE",
+        headers: getAuthHeaders()
+    });
+    loadUserHistory(CURRENT_HISTORY_FILTER);
+}
+window.clearUserHistory = clearUserHistory;

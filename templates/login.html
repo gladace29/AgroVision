@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#16a34a">
+    <title>AgroVision AI | Sign In & Create Account</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=4.0">
+    <style>
+        .auth-wrapper {
+            min-height: calc(100vh - 80px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+        }
+        .auth-card {
+            width: 100%;
+            max-width: 440px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+        }
+        .auth-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.4rem;
+            background: #f1f5f9;
+            padding: 4px;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+        }
+        .auth-tab-btn {
+            border: none;
+            background: transparent;
+            padding: 0.65rem 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .auth-tab-btn.active {
+            background: #16a34a;
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(22, 163, 74, 0.25);
+        }
+        .auth-msg {
+            padding: 0.7rem 0.9rem;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            margin-bottom: 1rem;
+            display: none;
+        }
+        .auth-msg.error {
+            display: block;
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+        }
+        .auth-msg.success {
+            display: block;
+            background: #f0fdf4;
+            color: #15803d;
+            border: 1px solid #bbf7d0;
+        }
+        .auth-footer-link {
+            margin-top: 1.25rem;
+            text-align: center;
+            font-size: 0.88rem;
+            color: #64748b;
+        }
+        .auth-footer-link a {
+            color: #16a34a;
+            font-weight: 600;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <header class="navbar">
+        <div class="logo" style="cursor:pointer" onclick="window.location.href='/'">
+            <i class="fa-solid fa-seedling logo-icon"></i>
+            <span class="logo-text">AgroVision AI</span>
+        </div>
+        <div class="lang-switch-container">
+            <a href="/" class="btn btn-outline" style="padding: 0.45rem 0.9rem; font-size: 0.88rem; text-decoration: none;">
+                <i class="fa-solid fa-arrow-left"></i> Back to App
+            </a>
+        </div>
+    </header>
+
+    <main class="auth-wrapper">
+        <div class="auth-card">
+            <div style="text-align: center; margin-bottom: 1.25rem;">
+                <div style="width: 48px; height: 48px; border-radius: 12px; background: #dcfce7; color: #16a34a; display: inline-flex; align-items: center; justify-content: center; font-size: 1.4rem; margin-bottom: 0.6rem;">
+                    <i class="fa-solid fa-user-shield"></i>
+                </div>
+                <h2 style="margin: 0; font-size: 1.35rem; color: #0f172a;">AgroVision Account</h2>
+                <p style="margin: 0.25rem 0 0; font-size: 0.88rem; color: #64748b;">Sign in or create an account to save your pest, crop & fertilizer history</p>
+            </div>
+
+            <div class="auth-tabs">
+                <button type="button" class="auth-tab-btn active" id="tab-signin" onclick="switchAuthTab('login')">Sign In</button>
+                <button type="button" class="auth-tab-btn" id="tab-signup" onclick="switchAuthTab('register')">Create Account</button>
+            </div>
+
+            <div id="auth-message" class="auth-msg"></div>
+
+            <!-- Login Form -->
+            <form id="login-form" onsubmit="event.preventDefault(); handleLogin();">
+                <div class="input-group mb-3">
+                    <label for="login-email"><i class="fa-solid fa-envelope"></i> Email Address</label>
+                    <input type="email" id="login-email" placeholder="farmer@example.com" required>
+                </div>
+                <div class="input-group mb-3">
+                    <label for="login-password"><i class="fa-solid fa-lock"></i> Password</label>
+                    <input type="password" id="login-password" placeholder="Enter your password" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block" id="btn-login-submit">
+                    <i class="fa-solid fa-right-to-bracket"></i> Sign In
+                </button>
+            </form>
+
+            <!-- Register Form -->
+            <form id="register-form" class="hidden" onsubmit="event.preventDefault(); handleRegister();">
+                <div class="input-group mb-3">
+                    <label for="reg-name"><i class="fa-solid fa-user"></i> Full Name</label>
+                    <input type="text" id="reg-name" placeholder="Your name" required minlength="2">
+                </div>
+                <div class="input-group mb-3">
+                    <label for="reg-email"><i class="fa-solid fa-envelope"></i> Email Address</label>
+                    <input type="email" id="reg-email" placeholder="farmer@example.com" required>
+                </div>
+                <div class="input-group mb-3">
+                    <label for="reg-password"><i class="fa-solid fa-lock"></i> Password (min 6 chars)</label>
+                    <input type="password" id="reg-password" placeholder="Create a password" required minlength="6">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block" id="btn-reg-submit">
+                    <i class="fa-solid fa-user-plus"></i> Create Account
+                </button>
+            </form>
+
+            <div class="auth-footer-link">
+                <a href="/">Continue as Guest without saving history &rarr;</a>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const API_BASE = (window.AGROVISION_API_BASE || "").replace(/\/+$/, "");
+
+        function switchAuthTab(mode) {
+            const isLogin = mode === 'login';
+            document.getElementById('tab-signin').classList.toggle('active', isLogin);
+            document.getElementById('tab-signup').classList.toggle('active', !isLogin);
+            document.getElementById('login-form').classList.toggle('hidden', !isLogin);
+            document.getElementById('register-form').classList.toggle('hidden', isLogin);
+            showMsg('', '');
+        }
+
+        function showMsg(text, type) {
+            const el = document.getElementById('auth-message');
+            el.textContent = text;
+            el.className = 'auth-msg' + (type ? ' ' + type : '');
+        }
+
+        async function handleLogin() {
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+            try {
+                const res = await fetch(`${API_BASE}/api/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    showMsg(data.error || 'Login failed', 'error');
+                    return;
+                }
+                localStorage.setItem('agrovision_token', data.token);
+                localStorage.setItem('agrovision_user', JSON.stringify(data.user));
+                showMsg('Login successful! Redirecting...', 'success');
+                setTimeout(() => { window.location.href = '/'; }, 500);
+            } catch (e) {
+                showMsg('Connection error. Please try again.', 'error');
+            }
+        }
+
+        async function handleRegister() {
+            const name = document.getElementById('reg-name').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const password = document.getElementById('reg-password').value;
+            try {
+                const res = await fetch(`${API_BASE}/api/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, password })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    showMsg(data.error || 'Registration failed', 'error');
+                    return;
+                }
+                localStorage.setItem('agrovision_token', data.token);
+                localStorage.setItem('agrovision_user', JSON.stringify(data.user));
+                showMsg('Account created! Redirecting...', 'success');
+                setTimeout(() => { window.location.href = '/'; }, 500);
+            } catch (e) {
+                showMsg('Connection error. Please try again.', 'error');
+            }
+        }
+
+        if (window.location.hash === '#register') {
+            switchAuthTab('register');
+        }
+    </script>
+</body>
+</html>

@@ -30,10 +30,20 @@ from functools import lru_cache
 from typing import Dict, List, Tuple, Optional
 from PIL import Image
 import cv2
-from flask import Flask, request, jsonify, render_template
+from flask import Flask, request, jsonify, render_template, session
 from ultralytics import YOLO
 from pest_efficientnet_b0 import HybridYOLOB0Detector, PestLeafEfficientNetB0
 from bioclip_classifier import BioCLIPSpeciesClassifier
+from auth_db import (
+    authenticate_user,
+    clear_history,
+    create_user,
+    delete_history_item,
+    get_history,
+    get_user_by_token,
+    logout_token,
+    save_history,
+)
 
 import sys
 
@@ -58,15 +68,31 @@ logger = logging.getLogger(__name__)
 
 # Flask app initialization
 app = Flask(__name__, template_folder="templates", static_folder="static")
+app.secret_key = os.environ.get("AGROVISION_SECRET_KEY", "agrovision-ai-session-secret-key")
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # 16MB max file size
 
 @app.after_request
 def add_cors_headers(response):
     """Allow cross-origin requests from hosted Netlify frontend or external clients."""
     response.headers.setdefault("Access-Control-Allow-Origin", "*")
-    response.headers.setdefault("Access-Control-Allow-Headers", "Content-Type, Authorization")
-    response.headers.setdefault("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+    response.headers.setdefault("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Auth-Token")
+    response.headers.setdefault("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS")
     return response
+
+
+def _extract_auth_token() -> Optional[str]:
+    token = request.headers.get("X-Auth-Token")
+    if not token:
+        auth_hdr = request.headers.get("Authorization", "")
+        if auth_hdr.lower().startswith("bearer "):
+            token = auth_hdr[7:].strip()
+    if not token:
+        token = session.get("auth_token")
+    return token
+
+
+def _get_current_user() -> Optional[Dict]:
+    return get_user_by_token(_extract_auth_token())
 
 # Configuration constants
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -1398,6 +1424,77 @@ def index():
     logger.info("Index page requested")
     return render_template("index.html")
 
+
+@app.route("/login")
+def login_page():
+    """Serve login & create account page"""
+    return render_template("login.html")
+
+
+@app.route("/api/auth/register", methods=["POST"])
+def api_register():
+    data = request.get_json(silent=True) or {}
+    try:
+        user, token = create_user(data.get("name", ""), data.get("email", ""), data.get("password", ""))
+        session["auth_token"] = token
+        return jsonify({"status": "success", "user": user, "token": token}), 201
+    except ValueError as ve:
+        return jsonify({"status": "error", "error": str(ve)}), 400
+    except Exception as e:
+        logger.error(f"Register error: {e}", exc_info=True)
+        return jsonify({"status": "error", "error": "Could not create account"}), 500
+
+
+@app.route("/api/auth/login", methods=["POST"])
+def api_login():
+    data = request.get_json(silent=True) or {}
+    auth_res = authenticate_user(data.get("email", ""), data.get("password", ""))
+    if not auth_res:
+        return jsonify({"status": "error", "error": "Invalid email or password"}), 401
+    user, token = auth_res
+    session["auth_token"] = token
+    return jsonify({"status": "success", "user": user, "token": token}), 200
+
+
+@app.route("/api/auth/logout", methods=["POST"])
+def api_logout():
+    token = _extract_auth_token()
+    logout_token(token)
+    session.pop("auth_token", None)
+    return jsonify({"status": "success"}), 200
+
+
+@app.route("/api/auth/me", methods=["GET"])
+def api_me():
+    user = _get_current_user()
+    if not user:
+        return jsonify({"authenticated": False, "user": None}), 200
+    return jsonify({"authenticated": True, "user": user}), 200
+
+
+@app.route("/api/history", methods=["GET", "DELETE"])
+def api_history():
+    user = _get_current_user()
+    if not user:
+        return jsonify({"error": "Authentication required"}), 401
+    if request.method == "DELETE":
+        cleared = clear_history(user["id"])
+        return jsonify({"status": "success", "deleted": cleared}), 200
+    module = request.args.get("module")
+    items = get_history(user["id"], module=module)
+    return jsonify({"status": "success", "items": items}), 200
+
+
+@app.route("/api/history/<int:item_id>", methods=["DELETE"])
+def api_delete_history_item(item_id: int):
+    user = _get_current_user()
+    if not user:
+        return jsonify({"error": "Authentication required"}), 401
+    deleted = delete_history_item(user["id"], item_id)
+    if not deleted:
+        return jsonify({"error": "History item not found"}), 404
+    return jsonify({"status": "success"}), 200
+
 @app.route("/api/stats", methods=["GET"])
 def get_stats():
     """Get system statistics and available models"""
@@ -1487,6 +1584,18 @@ def predict_fertilizer():
         conf_val = round(confidence * 100, 2)
         rf_conf = round(max(50.0, conf_val - 2.4), 1)
 
+        user = _get_current_user()
+        if user:
+            save_history(
+                user["id"],
+                "fertilizer",
+                recommended_fertilizer,
+                f"Soil: {validated_data['soil_type']}, Crop: {validated_data['crop_type']} (N:{validated_data['nitrogen']}, P:{validated_data['phosphorous']}, K:{validated_data['potassium']})",
+                confidence=conf_val,
+                input_data=validated_data,
+                result_data={"recommended_fertilizer": recommended_fertilizer, "npk_analysis": npk_advice},
+            )
+
         return jsonify({
             "status": "success",
             "recommended_fertilizer": recommended_fertilizer,
@@ -1558,10 +1667,23 @@ def predict_crop():
 
         logger.info(f"Crop prediction made: {crop_name}")
 
+        conf_pct = round(confidence * 100, 2)
+        user = _get_current_user()
+        if user:
+            save_history(
+                user["id"],
+                "crop",
+                crop_name.title(),
+                f"N:{data.get('N', data.get('n'))}, P:{data.get('P', data.get('p'))}, K:{data.get('K', data.get('k'))}, pH:{data.get('ph')}, Rain:{data.get('rainfall')}mm",
+                confidence=conf_pct,
+                input_data=data,
+                result_data={"recommended_crop": crop_name, "top_recommendations": top3_crops},
+            )
+
         return jsonify({
             "status": "success",
             "recommended_crop": crop_name,
-            "confidence": round(confidence * 100, 2),
+            "confidence": conf_pct,
             "top_recommendations": top3_crops
         })
 
@@ -2320,6 +2442,30 @@ def detect_pest():
             confidence=confidence_assessment,
             voice_data=voice_assistant
         )
+
+        user = _get_current_user()
+        if user:
+            if primary_pest:
+                p_title = f"{primary_pest.get('pest_name', 'Pest')} ({len(detections)} detected)"
+                p_conf = float(primary_pest.get("confidence", 0))
+                p_summary = f"Severity: {severity_assessment.get('level', 'Medium')} | Bio: {primary_pest.get('biological_control', '')[:80]}"
+            else:
+                p_title = "Healthy Foliage (0 pests)"
+                p_conf = 100.0
+                p_summary = "No pests detected. Foliage verified clean."
+            save_history(
+                user["id"],
+                "pest",
+                p_title,
+                p_summary,
+                confidence=p_conf,
+                input_data={"filename": filename, "resolution": f"{w_img}x{h_img}"},
+                result_data={
+                    "pest_detected": bool(len(detections) > 0),
+                    "total_pests_found": int(len(detections)),
+                    "severity": severity_assessment.get("level", "None"),
+                },
+            )
 
         return jsonify({
             "status": "success",
