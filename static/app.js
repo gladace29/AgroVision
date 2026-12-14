@@ -1857,8 +1857,13 @@ let CURRENT_HISTORY_FILTER = "";
 async function initAuthUI() {
     const box = document.getElementById("auth-header-box");
     const token = localStorage.getItem("agrovision_token");
+    const isGuest = window.location.search.includes("guest=1");
     if (!token) {
         CURRENT_USER = null;
+        if (!isGuest && !window.location.pathname.includes("login")) {
+            window.location.replace("/login");
+            return;
+        }
         renderAuthHeader(box, null);
         return;
     }
@@ -1874,6 +1879,10 @@ async function initAuthUI() {
             CURRENT_USER = null;
             localStorage.removeItem("agrovision_token");
             localStorage.removeItem("agrovision_user");
+            if (!isGuest) {
+                window.location.replace("/login");
+                return;
+            }
         }
     } catch (e) {
         console.warn("Auth check failed:", e);
@@ -1914,8 +1923,7 @@ async function logoutUser() {
     localStorage.removeItem("agrovision_token");
     localStorage.removeItem("agrovision_user");
     CURRENT_USER = null;
-    renderAuthHeader(document.getElementById("auth-header-box"), null);
-    loadUserHistory("");
+    window.location.href = "/login";
 }
 window.logoutUser = logoutUser;
 

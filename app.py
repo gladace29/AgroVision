@@ -30,7 +30,7 @@ from functools import lru_cache
 from typing import Dict, List, Tuple, Optional
 from PIL import Image
 import cv2
-from flask import Flask, request, jsonify, render_template, session
+from flask import Flask, request, jsonify, render_template, session, redirect, url_for
 from ultralytics import YOLO
 from pest_efficientnet_b0 import HybridYOLOB0Detector, PestLeafEfficientNetB0
 from bioclip_classifier import BioCLIPSpeciesClassifier
@@ -1420,7 +1420,12 @@ def health_check():
 
 @app.route("/")
 def index():
-    """Serve main page"""
+    """Serve main page after login (or explicit guest mode)"""
+    if request.args.get("guest") == "1":
+        session["guest_mode"] = True
+    user = _get_current_user()
+    if not user and not session.get("guest_mode"):
+        return redirect(url_for("login_page"))
     logger.info("Index page requested")
     return render_template("index.html")
 
@@ -1428,6 +1433,8 @@ def index():
 @app.route("/login")
 def login_page():
     """Serve login & create account page"""
+    if _get_current_user():
+        return redirect(url_for("index"))
     return render_template("login.html")
 
 
@@ -1436,6 +1443,7 @@ def api_register():
     data = request.get_json(silent=True) or {}
     try:
         user, token = create_user(data.get("name", ""), data.get("email", ""), data.get("password", ""))
+        session.pop("guest_mode", None)
         session["auth_token"] = token
         return jsonify({"status": "success", "user": user, "token": token}), 201
     except ValueError as ve:
@@ -1452,6 +1460,7 @@ def api_login():
     if not auth_res:
         return jsonify({"status": "error", "error": "Invalid email or password"}), 401
     user, token = auth_res
+    session.pop("guest_mode", None)
     session["auth_token"] = token
     return jsonify({"status": "success", "user": user, "token": token}), 200
 
@@ -1461,6 +1470,7 @@ def api_logout():
     token = _extract_auth_token()
     logout_token(token)
     session.pop("auth_token", None)
+    session.pop("guest_mode", None)
     return jsonify({"status": "success"}), 200
 
 

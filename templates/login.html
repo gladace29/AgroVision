@@ -81,6 +81,32 @@
             font-weight: 600;
             text-decoration: none;
         }
+        .auth-card .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            margin-bottom: 1rem;
+        }
+        .auth-card .input-group label {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: #334155;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .auth-card .input-group input {
+            width: 100%;
+            padding: 0.7rem 0.9rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.95rem;
+        }
+        .auth-card .input-group input:focus {
+            outline: none;
+            border-color: #16a34a;
+            box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12);
+        }
     </style>
 </head>
 <body>
@@ -89,9 +115,9 @@
             <i class="fa-solid fa-seedling logo-icon"></i>
             <span class="logo-text">AgroVision AI</span>
         </div>
-        <div class="lang-switch-container">
-            <a href="/" class="btn btn-outline" style="padding: 0.45rem 0.9rem; font-size: 0.88rem; text-decoration: none;">
-                <i class="fa-solid fa-arrow-left"></i> Back to App
+        <div class="lang-switch-container" style="border:none; box-shadow:none; background:transparent;">
+            <a href="/?guest=1" class="btn btn-outline" style="padding: 0.45rem 0.9rem; font-size: 0.88rem; text-decoration: none; border-radius: 999px;">
+                <i class="fa-solid fa-arrow-right"></i> Guest Mode
             </a>
         </div>
     </header>
@@ -148,7 +174,7 @@
             </form>
 
             <div class="auth-footer-link">
-                <a href="/">Continue as Guest without saving history &rarr;</a>
+                <a href="/?guest=1">Continue as Guest without saving history &rarr;</a>
             </div>
         </div>
     </main>
